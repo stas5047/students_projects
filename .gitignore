@@ -1,0 +1,23 @@
+# Environment files
+backend/.env
+.env
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+backend/dist/
+frontend/dist/
+
+# Prisma generated client
+backend/node_modules/.prisma/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
