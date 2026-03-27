@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npx kill-port 5173 || true",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

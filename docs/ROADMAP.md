@@ -180,15 +180,15 @@
 **Goal:** Implement all algorithms from SRS §7 in `AnalyticsService`; expose via API.
 
 ### Backend
-- [ ] Topological sort (Kahn's algorithm)
-- [ ] Forward pass: ES / EF for every task
-- [ ] Backward pass: LS / LF for every task
-- [ ] Float calculation; critical path extraction (all tasks where `Float = 0`)
-- [ ] Progress calculation: `P = Σ w(v)[DONE] + 0.5 · Σ w(v)[IN_PROGRESS]`
-- [ ] Velocity: `Σ actualHours / Σ estimatedHours` for completed tasks (default `1.0` when no tasks done)
-- [ ] Forecast: `T_forecast = T_now + T_remaining / velocity`
-- [ ] Overdue task detection
-- [ ] `GET /api/v1/projects/:id/analytics` — returns full payload: nodes with CPM attributes, critical path list, progress, forecast, overdue tasks
+- [x] Topological sort (Kahn's algorithm)
+- [x] Forward pass: ES / EF for every task
+- [x] Backward pass: LS / LF for every task
+- [x] Float calculation; critical path extraction (all tasks where `Float = 0`)
+- [x] Progress calculation: `P = Σ w(v)[DONE] + 0.5 · Σ w(v)[IN_PROGRESS]`
+- [x] Velocity: `Σ actualHours / Σ estimatedHours` for completed tasks (default `1.0` when no tasks done)
+- [x] Forecast: `T_forecast = T_now + T_remaining / velocity`
+- [x] Overdue task detection
+- [x] `GET /api/v1/projects/:id/analytics` — returns full payload: nodes with CPM attributes, critical path list, progress, forecast, overdue tasks
 
 ### ✅ Acceptance Criteria
 - All formulas from SRS §7 produce correct results against a hand-verified test project

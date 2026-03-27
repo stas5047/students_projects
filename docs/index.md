@@ -96,9 +96,16 @@ students_projects/
 │       │       └── dependency.dto.ts         ✓ Phase 5 — DependencyDto interface: id, fromTaskId, fromTaskTitle, toTaskId, toTaskTitle
 │       │
 │       ├── analytics/
-│       │   ├── analytics.module.ts      ✓ Phase 1 (stub) — empty @Module({}); expanded Phase 7: Imports TasksModule, ProjectsModule
-│       │   ├── analytics.controller.ts  [ Phase 7 ] — GET /projects/:id/analytics (both roles)
-│       │   └── analytics.service.ts     [ Phase 7 ] — computeAnalytics(): topological sort (Kahn's), CPM forward/backward pass, Float, critical path extraction, progress (weighted sum), velocity, T_forecast, overdue detection
+│       │   ├── analytics.module.ts      ✓ Phase 7 — wired with AnalyticsController + AnalyticsService; PrismaModule is global (no extra imports)
+│       │   ├── analytics.controller.ts  ✓ Phase 7 — GET /projects/:id/analytics (no @Roles; both roles allowed; access enforced in service)
+│       │   ├── analytics.service.ts     ✓ Phase 7 — getAnalytics(): 404/403 guards; calls computeCpm + computeProgressMetrics; maps to AnalyticsResponseDto
+│       │   ├── analytics.service.spec.ts ✓ Phase 7 — Jest unit tests (5 cases): not-found, TEACHER/STUDENT forbidden, success path, no-DONE velocity
+│       │   ├── cpm.helpers.ts           ✓ Phase 7 — pure TS: kahnTopologicalSort, forwardPass, backwardPass, computeCpm; exports CpmNode/CpmEdge/CpmInput/CpmResult
+│       │   ├── cpm.helpers.spec.ts      ✓ Phase 7 — Jest unit tests (4 cases): single node, linear chain, diamond DAG, cycle detection
+│       │   ├── progress.helpers.ts      ✓ Phase 7 — pure TS: computeProgress (uniform weight fallback), computeVelocity (default 1.0), computeForecast, detectOverdueTasks, computeProgressMetrics
+│       │   ├── progress.helpers.spec.ts ✓ Phase 7 — Jest unit tests (8 cases): all-DONE, no-DONE, mixed, zero-weights, velocity ratios, overdue, forecast scaling
+│       │   └── dto/
+│       │       └── analytics-response.dto.ts ✓ Phase 7 — TaskAnalyticsNodeDto (id/title/status/weight/priority/estimatedHours/actualHours/es/ef/ls/lf/float/isCritical/dependsOn) + AnalyticsResponseDto (@ApiProperty only; no class-validator)
 │       │
 │       └── grading/
 │           ├── grading.module.ts        ✓ Phase 6 — wired with GradingController + GradingService; exports GradingService
@@ -266,9 +273,15 @@ students_projects/
 
 | File | Responsibility |
 |---|---|
-| `analytics.module.ts` | Imports `TasksModule`, `ProjectsModule` to access their services. |
-| `analytics.controller.ts` | `GET /projects/:id/analytics` — accessible by both roles. Returns the full analytics payload. |
-| `analytics.service.ts` | All SRS §7 algorithms implemented natively in TypeScript — no external graph library (academic requirement). `topologicalSort()`: Kahn's algorithm. `forwardPass()`: ES/EF per vertex. `backwardPass()`: LS/LF per vertex. `computeFloat()`: LS−ES per vertex. `extractCriticalPath()`: all vertices where Float=0. `computeProgress()`: `Σ w(v)[DONE] + 0.5·Σ w(v)[IN_PROGRESS]`. `computeVelocity()`: `Σ actualHours / Σ estimatedHours` for DONE tasks; defaults to 1.0 if none. `computeForecast()`: `T_now + T_remaining / velocity`. `detectOverdue()`: tasks past their EF relative to current date. |
+| `analytics.module.ts` | ✓ Phase 7 — declares `AnalyticsController`, provides `AnalyticsService`. PrismaModule is `@Global()` so no extra imports needed. |
+| `analytics.controller.ts` | ✓ Phase 7 — `GET /projects/:id/analytics` — accessible by both roles (no `@Roles()`). Delegates entirely to `AnalyticsService`. |
+| `analytics.service.ts` | ✓ Phase 7 — `getAnalytics(projectId, callerId, callerRole)`: 404 if project missing; 403 if TEACHER≠owner or STUDENT has no membership; 422 if cycle in graph. Calls `computeCpm` + `computeProgressMetrics`, maps to `AnalyticsResponseDto`. |
+| `cpm.helpers.ts` | ✓ Phase 7 — pure TypeScript CPM engine (no external graph library). `kahnTopologicalSort()`: Kahn's algorithm; detects cycles. `forwardPass()`: ES/EF per vertex. `backwardPass()`: LS/LF per vertex. `computeCpm()`: orchestrates sort+passes, computes Float=LS−ES, extracts critical path (Float=0), returns `CpmResult`. |
+| `progress.helpers.ts` | ✓ Phase 7 — pure TypeScript metrics. `computeProgress()`: `Σw[DONE] + 0.5·Σw[IN_PROGRESS]`; uniform weight fallback. `computeVelocity()`: `Σactual/Σestimated` for DONE; default 1.0. `computeForecast()`: `now + maxEF[non-DONE]/velocity`. `detectOverdueTasks()`: tasks where startDate+EF < now and not DONE. `computeProgressMetrics()`: orchestrates all four. |
+| `dto/analytics-response.dto.ts` | ✓ Phase 7 — `TaskAnalyticsNodeDto` (id, title, status, weight, priority, estimatedHours, actualHours, es, ef, ls, lf, float, isCritical, dependsOn) + `AnalyticsResponseDto` (nodes, criticalPath, criticalPathDurationHours, progress, velocity, forecastedEndDate, plannedEndDate, deviationHours, overdueTaskIds). `@ApiProperty` only — no class-validator (response DTO). |
+| `cpm.helpers.spec.ts` | ✓ Phase 7 — 4 unit tests: single node, linear chain A→B→C, diamond DAG, cycle detection. |
+| `progress.helpers.spec.ts` | ✓ Phase 7 — 8 unit tests: all-DONE, no-DONE, mixed statuses, zero-weights, velocity ratios, overdue detection, forecast scaling. |
+| `analytics.service.spec.ts` | ✓ Phase 7 — 5 unit tests with mocked PrismaService: not-found, TEACHER forbidden, STUDENT forbidden, success path, no-DONE velocity=1.0. |
 
 #### `grading/` Module
 
