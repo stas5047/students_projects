@@ -64,3 +64,13 @@ export type Task = Prisma.TaskModel
  * 
  */
 export type TaskDependency = Prisma.TaskDependencyModel
+/**
+ * Model TaskSubmission
+ * 
+ */
+export type TaskSubmission = Prisma.TaskSubmissionModel
+/**
+ * Model Grade
+ * 
+ */
+export type Grade = Prisma.GradeModel

@@ -10,9 +10,10 @@ interface Props {
   task: TaskDto;
   role: 'STUDENT' | 'TEACHER';
   onEdit?: (task: TaskDto) => void;
+  onSubmitForReview?: (task: TaskDto) => void;
 }
 
-export default function TaskCard({ task, role, onEdit }: Props) {
+export default function TaskCard({ task, role, onEdit, onSubmitForReview }: Props) {
   const queryClient = useQueryClient();
   const { deleteTask, updateTaskStatus } = useTaskStore();
 
@@ -104,13 +105,23 @@ export default function TaskCard({ task, role, onEdit }: Props) {
             </button>
           )}
           {task.status === 'IN_PROGRESS' && (
-            <button
-              onClick={() => statusMutation.mutate('DONE')}
-              disabled={statusMutation.isPending}
-              className="w-full text-sm font-medium px-4 py-2 rounded-md bg-[#22C55E] text-white hover:bg-green-600 disabled:opacity-50"
-            >
-              {statusMutation.isPending ? 'Оновлення...' : 'Позначити як виконане'}
-            </button>
+            <div className="flex flex-col gap-2">
+              {onSubmitForReview && (
+                <button
+                  className="w-full rounded px-3 py-1.5 text-sm font-medium text-white bg-[#3B82F6] hover:bg-blue-600 transition-colors"
+                  onClick={() => onSubmitForReview(task)}
+                >
+                  Здати на перевірку
+                </button>
+              )}
+              <button
+                onClick={() => statusMutation.mutate('DONE')}
+                disabled={statusMutation.isPending}
+                className="w-full text-sm font-medium px-4 py-2 rounded-md bg-[#22C55E] text-white hover:bg-green-600 disabled:opacity-50"
+              >
+                {statusMutation.isPending ? 'Оновлення...' : 'Позначити як виконане'}
+              </button>
+            </div>
           )}
           {statusError && (
             <p className="mt-1 text-xs text-[#EF4444]">{statusError}</p>

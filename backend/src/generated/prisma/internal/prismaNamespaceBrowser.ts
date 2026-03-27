@@ -55,7 +55,9 @@ export const ModelName = {
   Project: 'Project',
   ProjectMembership: 'ProjectMembership',
   Task: 'Task',
-  TaskDependency: 'TaskDependency'
+  TaskDependency: 'TaskDependency',
+  TaskSubmission: 'TaskSubmission',
+  Grade: 'Grade'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -137,6 +139,31 @@ export const TaskDependencyScalarFieldEnum = {
 } as const
 
 export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
+
+
+export const TaskSubmissionScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  studentId: 'studentId',
+  actualHours: 'actualHours',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  isGraded: 'isGraded'
+} as const
+
+export type TaskSubmissionScalarFieldEnum = (typeof TaskSubmissionScalarFieldEnum)[keyof typeof TaskSubmissionScalarFieldEnum]
+
+
+export const GradeScalarFieldEnum = {
+  id: 'id',
+  taskSubmissionId: 'taskSubmissionId',
+  teacherId: 'teacherId',
+  score: 'score',
+  comment: 'comment',
+  gradedAt: 'gradedAt'
+} as const
+
+export type GradeScalarFieldEnum = (typeof GradeScalarFieldEnum)[keyof typeof GradeScalarFieldEnum]
 
 
 export const SortOrder = {

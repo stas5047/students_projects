@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 
 export default function Header() {
@@ -19,6 +19,18 @@ export default function Header() {
         Управління проєктами
       </span>
       <nav className="ml-auto flex items-center gap-4">
+        {user?.role === 'STUDENT' && (
+          <NavLink
+            to="/grades"
+            className={({ isActive }) =>
+              isActive
+                ? 'text-white text-sm font-medium underline'
+                : 'text-white text-sm hover:text-gray-300 transition-colors'
+            }
+          >
+            Мої оцінки
+          </NavLink>
+        )}
         {user && (
           <button
             onClick={handleLogout}

@@ -208,6 +208,8 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
   memberships?: Prisma.ProjectMembershipListRelationFilter
+  submissions?: Prisma.TaskSubmissionListRelationFilter
+  gradesGiven?: Prisma.GradeListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -221,6 +223,8 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   projects?: Prisma.ProjectOrderByRelationAggregateInput
   memberships?: Prisma.ProjectMembershipOrderByRelationAggregateInput
+  submissions?: Prisma.TaskSubmissionOrderByRelationAggregateInput
+  gradesGiven?: Prisma.GradeOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -237,6 +241,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
   memberships?: Prisma.ProjectMembershipListRelationFilter
+  submissions?: Prisma.TaskSubmissionListRelationFilter
+  gradesGiven?: Prisma.GradeListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -278,6 +284,8 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
   memberships?: Prisma.ProjectMembershipCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutTeacherInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -291,6 +299,8 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
   memberships?: Prisma.ProjectMembershipUncheckedCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherInput
 }
 
 export type UserUpdateInput = {
@@ -304,6 +314,8 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
   memberships?: Prisma.ProjectMembershipUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutTeacherNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -317,6 +329,8 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
   memberships?: Prisma.ProjectMembershipUncheckedUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutTeacherNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -430,6 +444,34 @@ export type UserUpdateOneRequiredWithoutMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMembershipsInput, Prisma.UserUpdateWithoutMembershipsInput>, Prisma.UserUncheckedUpdateWithoutMembershipsInput>
 }
 
+export type UserCreateNestedOneWithoutSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmissionsInput, Prisma.UserUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmissionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSubmissionsInput, Prisma.UserUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmissionsInput
+  upsert?: Prisma.UserUpsertWithoutSubmissionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSubmissionsInput, Prisma.UserUpdateWithoutSubmissionsInput>, Prisma.UserUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type UserCreateNestedOneWithoutGradesGivenInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGradesGivenInput, Prisma.UserUncheckedCreateWithoutGradesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGradesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGradesGivenNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGradesGivenInput, Prisma.UserUncheckedCreateWithoutGradesGivenInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGradesGivenInput
+  upsert?: Prisma.UserUpsertWithoutGradesGivenInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGradesGivenInput, Prisma.UserUpdateWithoutGradesGivenInput>, Prisma.UserUncheckedUpdateWithoutGradesGivenInput>
+}
+
 export type UserCreateWithoutProjectsInput = {
   id?: string
   firstName: string
@@ -440,6 +482,8 @@ export type UserCreateWithoutProjectsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.ProjectMembershipCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutTeacherInput
 }
 
 export type UserUncheckedCreateWithoutProjectsInput = {
@@ -452,6 +496,8 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.ProjectMembershipUncheckedCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherInput
 }
 
 export type UserCreateOrConnectWithoutProjectsInput = {
@@ -480,6 +526,8 @@ export type UserUpdateWithoutProjectsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.ProjectMembershipUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutTeacherNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsInput = {
@@ -492,6 +540,8 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.ProjectMembershipUncheckedUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutTeacherNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -504,6 +554,8 @@ export type UserCreateWithoutMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutTeacherInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -516,6 +568,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -544,6 +598,8 @@ export type UserUpdateWithoutMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutTeacherNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -556,6 +612,152 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutTeacherNestedInput
+}
+
+export type UserCreateWithoutSubmissionsInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.ProjectMembershipCreateNestedManyWithoutUserInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutTeacherInput
+}
+
+export type UserUncheckedCreateWithoutSubmissionsInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.ProjectMembershipUncheckedCreateNestedManyWithoutUserInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherInput
+}
+
+export type UserCreateOrConnectWithoutSubmissionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmissionsInput, Prisma.UserUncheckedCreateWithoutSubmissionsInput>
+}
+
+export type UserUpsertWithoutSubmissionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSubmissionsInput, Prisma.UserUncheckedUpdateWithoutSubmissionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSubmissionsInput, Prisma.UserUncheckedCreateWithoutSubmissionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSubmissionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSubmissionsInput, Prisma.UserUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type UserUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.ProjectMembershipUpdateManyWithoutUserNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutTeacherNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.ProjectMembershipUncheckedUpdateManyWithoutUserNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutTeacherNestedInput
+}
+
+export type UserCreateWithoutGradesGivenInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.ProjectMembershipCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutStudentInput
+}
+
+export type UserUncheckedCreateWithoutGradesGivenInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  email: string
+  passwordHash: string
+  role?: $Enums.Role
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  memberships?: Prisma.ProjectMembershipUncheckedCreateNestedManyWithoutUserInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type UserCreateOrConnectWithoutGradesGivenInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGradesGivenInput, Prisma.UserUncheckedCreateWithoutGradesGivenInput>
+}
+
+export type UserUpsertWithoutGradesGivenInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGradesGivenInput, Prisma.UserUncheckedUpdateWithoutGradesGivenInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGradesGivenInput, Prisma.UserUncheckedCreateWithoutGradesGivenInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGradesGivenInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGradesGivenInput, Prisma.UserUncheckedUpdateWithoutGradesGivenInput>
+}
+
+export type UserUpdateWithoutGradesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.ProjectMembershipUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutStudentNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGradesGivenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  memberships?: Prisma.ProjectMembershipUncheckedUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 
@@ -566,11 +768,15 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
 export type UserCountOutputType = {
   projects: number
   memberships: number
+  submissions: number
+  gradesGiven: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | UserCountOutputTypeCountProjectsArgs
   memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
+  submissions?: boolean | UserCountOutputTypeCountSubmissionsArgs
+  gradesGiven?: boolean | UserCountOutputTypeCountGradesGivenArgs
 }
 
 /**
@@ -597,6 +803,20 @@ export type UserCountOutputTypeCountMembershipsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ProjectMembershipWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskSubmissionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGradesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -609,6 +829,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   projects?: boolean | Prisma.User$projectsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
+  submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
+  gradesGiven?: boolean | Prisma.User$gradesGivenArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -649,6 +871,8 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | Prisma.User$projectsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
+  submissions?: boolean | Prisma.User$submissionsArgs<ExtArgs>
+  gradesGiven?: boolean | Prisma.User$gradesGivenArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -659,6 +883,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     projects: Prisma.$ProjectPayload<ExtArgs>[]
     memberships: Prisma.$ProjectMembershipPayload<ExtArgs>[]
+    submissions: Prisma.$TaskSubmissionPayload<ExtArgs>[]
+    gradesGiven: Prisma.$GradePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1065,6 +1291,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   projects<T extends Prisma.User$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memberships<T extends Prisma.User$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submissions<T extends Prisma.User$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gradesGiven<T extends Prisma.User$gradesGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gradesGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1540,6 +1768,54 @@ export type User$membershipsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ProjectMembershipScalarFieldEnum | Prisma.ProjectMembershipScalarFieldEnum[]
+}
+
+/**
+ * User.submissions
+ */
+export type User$submissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskSubmission
+   */
+  select?: Prisma.TaskSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskSubmission
+   */
+  omit?: Prisma.TaskSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskSubmissionInclude<ExtArgs> | null
+  where?: Prisma.TaskSubmissionWhereInput
+  orderBy?: Prisma.TaskSubmissionOrderByWithRelationInput | Prisma.TaskSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.TaskSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskSubmissionScalarFieldEnum | Prisma.TaskSubmissionScalarFieldEnum[]
+}
+
+/**
+ * User.gradesGiven
+ */
+export type User$gradesGivenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Grade
+   */
+  select?: Prisma.GradeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Grade
+   */
+  omit?: Prisma.GradeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeInclude<ExtArgs> | null
+  where?: Prisma.GradeWhereInput
+  orderBy?: Prisma.GradeOrderByWithRelationInput | Prisma.GradeOrderByWithRelationInput[]
+  cursor?: Prisma.GradeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeScalarFieldEnum | Prisma.GradeScalarFieldEnum[]
 }
 
 /**

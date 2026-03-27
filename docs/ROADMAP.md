@@ -155,17 +155,17 @@
 **Goal:** Task submission queue, teacher grading, and student grade dashboard.
 
 ### Backend
-- [ ] Add `TaskSubmission` and `Grade` models to Prisma schema
-- [ ] `POST /api/v1/tasks/:id/submit` — Student: submit task (with `actualHours` and optional comment); only allowed when status is `IN_PROGRESS`
-- [ ] `GET /api/v1/projects/:id/submissions` — Teacher: pending submission queue
-- [ ] `POST /api/v1/submissions/:id/grade` — Teacher: assign score and optional comment
-- [ ] `GET /api/v1/users/me/grades` — Student: all received grades
+- [x] Add `TaskSubmission` and `Grade` models to Prisma schema
+- [x] `POST /api/v1/tasks/:id/submit` — Student: submit task (with `actualHours` and optional comment); only allowed when status is `IN_PROGRESS`
+- [x] `GET /api/v1/projects/:id/submissions` — Teacher: pending submission queue
+- [x] `POST /api/v1/submissions/:id/grade` — Teacher: assign score and optional comment
+- [x] `GET /api/v1/users/me/grades` — Student: all received grades
 
 ### Frontend
-- [ ] "Submit for Review" button on `IN_PROGRESS` task cards (includes `actualHours` field + optional comment)
-- [ ] Teacher page `/projects/:id/submissions`: submission queue (student name, task, time, comment)
-- [ ] Grading modal (Teacher): score input + optional comment
-- [ ] Student page `/grades`: table of all grades (task, score, comment, date)
+- [x] "Submit for Review" button on `IN_PROGRESS` task cards (includes `actualHours` field + optional comment)
+- [x] Teacher page `/projects/:id/submissions`: submission queue (student name, task, time, comment)
+- [x] Grading modal (Teacher): score input + optional comment
+- [x] Student page `/grades`: table of all grades (task, score, comment, date)
 
 ### ✅ Acceptance Criteria
 - Student can submit a task with `actualHours`; it appears in the teacher's queue

@@ -8,11 +8,13 @@ import { getProjectApi } from '@/api/projects.api';
 import TaskCard from '@/components/tasks/TaskCard';
 import TaskModal from '@/components/tasks/TaskModal';
 import DependencyPanel from '@/components/tasks/DependencyPanel';
+import SubmitTaskModal from '@/components/grading/SubmitTaskModal';
 
 export default function TasksPage() {
   const { id: projectId } = useParams<{ id: string }>();
   const user = useAuthStore((s) => s.user);
   const [modalTask, setModalTask] = useState<TaskDto | null | undefined>(undefined);
+  const [submittingTask, setSubmittingTask] = useState<TaskDto | undefined>(undefined);
   // undefined = modal closed, null = create mode, TaskDto = edit mode
 
   const { data: project } = useQuery({
@@ -50,13 +52,21 @@ export default function TasksPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-[#111827]">Завдання проєкту</h1>
         {role === 'TEACHER' && (
-          <button
-            onClick={() => setModalTask(null)}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#111827] text-white hover:bg-[#1F2937]"
-          >
-            <Plus size={16} />
-            Додати завдання
-          </button>
+          <div className="flex items-center gap-3">
+            <Link
+              to={`/projects/${projectId}/submissions`}
+              className="rounded px-4 py-2 text-sm font-medium text-[#111827] border border-[#D1D5DB] hover:bg-[#F9FAFB] transition-colors"
+            >
+              Здані роботи
+            </Link>
+            <button
+              onClick={() => setModalTask(null)}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-[#111827] text-white hover:bg-[#1F2937]"
+            >
+              <Plus size={16} />
+              Додати завдання
+            </button>
+          </div>
         )}
       </div>
 
@@ -99,6 +109,7 @@ export default function TasksPage() {
               task={task}
               role={role ?? 'STUDENT'}
               onEdit={(t) => setModalTask(t)}
+              onSubmitForReview={setSubmittingTask}
             />
           ))}
         </div>
@@ -107,6 +118,15 @@ export default function TasksPage() {
       {/* Dependency management (Teacher only) */}
       {role === 'TEACHER' && projectId && tasks && (
         <DependencyPanel projectId={projectId} tasks={tasks} />
+      )}
+
+      {/* Submit for review modal */}
+      {submittingTask !== undefined && projectId && (
+        <SubmitTaskModal
+          task={submittingTask}
+          projectId={projectId}
+          onClose={() => setSubmittingTask(undefined)}
+        />
       )}
 
       {/* Modal */}

@@ -45,7 +45,6 @@ export class TasksController {
     return this.tasksService.findAll(projectId, req.user.userId, req.user.role);
   }
 
-  // NOTE: /tasks/:id/status MUST appear before /tasks/:id to avoid route shadowing
   @Patch('tasks/:id/status')
   @Roles('STUDENT')
   @ApiOperation({ summary: 'Advance task status (Student only)' })

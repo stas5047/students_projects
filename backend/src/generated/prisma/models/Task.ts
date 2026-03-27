@@ -279,6 +279,7 @@ export type TaskWhereInput = {
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   dependenciesFrom?: Prisma.TaskDependencyListRelationFilter
   dependenciesTo?: Prisma.TaskDependencyListRelationFilter
+  submissions?: Prisma.TaskSubmissionListRelationFilter
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -296,6 +297,7 @@ export type TaskOrderByWithRelationInput = {
   project?: Prisma.ProjectOrderByWithRelationInput
   dependenciesFrom?: Prisma.TaskDependencyOrderByRelationAggregateInput
   dependenciesTo?: Prisma.TaskDependencyOrderByRelationAggregateInput
+  submissions?: Prisma.TaskSubmissionOrderByRelationAggregateInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -316,6 +318,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   dependenciesFrom?: Prisma.TaskDependencyListRelationFilter
   dependenciesTo?: Prisma.TaskDependencyListRelationFilter
+  submissions?: Prisma.TaskSubmissionListRelationFilter
 }, "id">
 
 export type TaskOrderByWithAggregationInput = {
@@ -368,6 +371,7 @@ export type TaskCreateInput = {
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   dependenciesFrom?: Prisma.TaskDependencyCreateNestedManyWithoutFromTaskInput
   dependenciesTo?: Prisma.TaskDependencyCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
@@ -384,6 +388,7 @@ export type TaskUncheckedCreateInput = {
   updatedAt?: Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromTaskInput
   dependenciesTo?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUpdateInput = {
@@ -400,6 +405,7 @@ export type TaskUpdateInput = {
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   dependenciesFrom?: Prisma.TaskDependencyUpdateManyWithoutFromTaskNestedInput
   dependenciesTo?: Prisma.TaskDependencyUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -416,6 +422,7 @@ export type TaskUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromTaskNestedInput
   dependenciesTo?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
@@ -628,6 +635,20 @@ export type TaskUpdateOneRequiredWithoutDependenciesToNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutDependenciesToInput, Prisma.TaskUpdateWithoutDependenciesToInput>, Prisma.TaskUncheckedUpdateWithoutDependenciesToInput>
 }
 
+export type TaskCreateNestedOneWithoutSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutSubmissionsInput, Prisma.TaskUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubmissionsInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutSubmissionsInput, Prisma.TaskUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutSubmissionsInput
+  upsert?: Prisma.TaskUpsertWithoutSubmissionsInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutSubmissionsInput, Prisma.TaskUpdateWithoutSubmissionsInput>, Prisma.TaskUncheckedUpdateWithoutSubmissionsInput>
+}
+
 export type TaskCreateWithoutProjectInput = {
   id?: string
   title: string
@@ -641,6 +662,7 @@ export type TaskCreateWithoutProjectInput = {
   updatedAt?: Date | string
   dependenciesFrom?: Prisma.TaskDependencyCreateNestedManyWithoutFromTaskInput
   dependenciesTo?: Prisma.TaskDependencyCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutProjectInput = {
@@ -656,6 +678,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   updatedAt?: Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromTaskInput
   dependenciesTo?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutProjectInput = {
@@ -714,6 +737,7 @@ export type TaskCreateWithoutDependenciesFromInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   dependenciesTo?: Prisma.TaskDependencyCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutDependenciesFromInput = {
@@ -729,6 +753,7 @@ export type TaskUncheckedCreateWithoutDependenciesFromInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dependenciesTo?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToTaskInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutDependenciesFromInput = {
@@ -749,6 +774,7 @@ export type TaskCreateWithoutDependenciesToInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   dependenciesFrom?: Prisma.TaskDependencyCreateNestedManyWithoutFromTaskInput
+  submissions?: Prisma.TaskSubmissionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutDependenciesToInput = {
@@ -764,6 +790,7 @@ export type TaskUncheckedCreateWithoutDependenciesToInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromTaskInput
+  submissions?: Prisma.TaskSubmissionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutDependenciesToInput = {
@@ -795,6 +822,7 @@ export type TaskUpdateWithoutDependenciesFromInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   dependenciesTo?: Prisma.TaskDependencyUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutDependenciesFromInput = {
@@ -810,6 +838,7 @@ export type TaskUncheckedUpdateWithoutDependenciesFromInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependenciesTo?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUpsertWithoutDependenciesToInput = {
@@ -836,6 +865,7 @@ export type TaskUpdateWithoutDependenciesToInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   dependenciesFrom?: Prisma.TaskDependencyUpdateManyWithoutFromTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutDependenciesToInput = {
@@ -851,6 +881,87 @@ export type TaskUncheckedUpdateWithoutDependenciesToInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutSubmissionsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  weight: number
+  priority: number
+  estimatedHours: number
+  actualHours?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  dependenciesFrom?: Prisma.TaskDependencyCreateNestedManyWithoutFromTaskInput
+  dependenciesTo?: Prisma.TaskDependencyCreateNestedManyWithoutToTaskInput
+}
+
+export type TaskUncheckedCreateWithoutSubmissionsInput = {
+  id?: string
+  projectId: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  weight: number
+  priority: number
+  estimatedHours: number
+  actualHours?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  dependenciesFrom?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutFromTaskInput
+  dependenciesTo?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutToTaskInput
+}
+
+export type TaskCreateOrConnectWithoutSubmissionsInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutSubmissionsInput, Prisma.TaskUncheckedCreateWithoutSubmissionsInput>
+}
+
+export type TaskUpsertWithoutSubmissionsInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutSubmissionsInput, Prisma.TaskUncheckedUpdateWithoutSubmissionsInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutSubmissionsInput, Prisma.TaskUncheckedCreateWithoutSubmissionsInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutSubmissionsInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutSubmissionsInput, Prisma.TaskUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type TaskUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.FloatFieldUpdateOperationsInput | number
+  actualHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  dependenciesFrom?: Prisma.TaskDependencyUpdateManyWithoutFromTaskNestedInput
+  dependenciesTo?: Prisma.TaskDependencyUpdateManyWithoutToTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  weight?: Prisma.FloatFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  estimatedHours?: Prisma.FloatFieldUpdateOperationsInput | number
+  actualHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dependenciesFrom?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromTaskNestedInput
+  dependenciesTo?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToTaskNestedInput
 }
 
 export type TaskCreateManyProjectInput = {
@@ -879,6 +990,7 @@ export type TaskUpdateWithoutProjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependenciesFrom?: Prisma.TaskDependencyUpdateManyWithoutFromTaskNestedInput
   dependenciesTo?: Prisma.TaskDependencyUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutProjectInput = {
@@ -894,6 +1006,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   dependenciesFrom?: Prisma.TaskDependencyUncheckedUpdateManyWithoutFromTaskNestedInput
   dependenciesTo?: Prisma.TaskDependencyUncheckedUpdateManyWithoutToTaskNestedInput
+  submissions?: Prisma.TaskSubmissionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutProjectInput = {
@@ -917,11 +1030,13 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
 export type TaskCountOutputType = {
   dependenciesFrom: number
   dependenciesTo: number
+  submissions: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   dependenciesFrom?: boolean | TaskCountOutputTypeCountDependenciesFromArgs
   dependenciesTo?: boolean | TaskCountOutputTypeCountDependenciesToArgs
+  submissions?: boolean | TaskCountOutputTypeCountSubmissionsArgs
 }
 
 /**
@@ -948,6 +1063,13 @@ export type TaskCountOutputTypeCountDependenciesToArgs<ExtArgs extends runtime.T
   where?: Prisma.TaskDependencyWhereInput
 }
 
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskSubmissionWhereInput
+}
+
 
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -964,6 +1086,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   dependenciesFrom?: boolean | Prisma.Task$dependenciesFromArgs<ExtArgs>
   dependenciesTo?: boolean | Prisma.Task$dependenciesToArgs<ExtArgs>
+  submissions?: boolean | Prisma.Task$submissionsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -1016,6 +1139,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   dependenciesFrom?: boolean | Prisma.Task$dependenciesFromArgs<ExtArgs>
   dependenciesTo?: boolean | Prisma.Task$dependenciesToArgs<ExtArgs>
+  submissions?: boolean | Prisma.Task$submissionsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1031,6 +1155,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     project: Prisma.$ProjectPayload<ExtArgs>
     dependenciesFrom: Prisma.$TaskDependencyPayload<ExtArgs>[]
     dependenciesTo: Prisma.$TaskDependencyPayload<ExtArgs>[]
+    submissions: Prisma.$TaskSubmissionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1441,6 +1566,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   dependenciesFrom<T extends Prisma.Task$dependenciesFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependenciesFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dependenciesTo<T extends Prisma.Task$dependenciesToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dependenciesToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submissions<T extends Prisma.Task$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1927,6 +2053,30 @@ export type Task$dependenciesToArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
+}
+
+/**
+ * Task.submissions
+ */
+export type Task$submissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskSubmission
+   */
+  select?: Prisma.TaskSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskSubmission
+   */
+  omit?: Prisma.TaskSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskSubmissionInclude<ExtArgs> | null
+  where?: Prisma.TaskSubmissionWhereInput
+  orderBy?: Prisma.TaskSubmissionOrderByWithRelationInput | Prisma.TaskSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.TaskSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskSubmissionScalarFieldEnum | Prisma.TaskSubmissionScalarFieldEnum[]
 }
 
 /**

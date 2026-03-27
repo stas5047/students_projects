@@ -1,5 +1,5 @@
 # index.md — Student Project Management Platform
-# Last updated: Phase 5 (Task Dependencies & DAG Validation — complete)
+# Last updated: Phase 6 (Grading Module — complete)
 # SRS version: 1.0
 
 > **Instructions for Claude Code:**
@@ -26,8 +26,10 @@ students_projects/
 │   ├── .env                             ✓ Phase 1 — DATABASE_URL, JWT_SECRET, PORT (not committed)
 │   ├── .env.example                     ✓ Phase 1 — documented template (committed)
 │   │
+│   ├── jest.config.js                   ✓ Phase 6 — Jest config; ts-jest transformer; pathsToModuleNameMapper for @backend/* aliases; rootDir: src
+│   ├── tsconfig.spec.json               ✓ Phase 6 — TypeScript config for Jest; extends tsconfig.json; types: ["jest","node"]; includes spec files excluded by main tsconfig
 │   ├── prisma/
-│   │   └── schema.prisma                ✓ Phase 5 — Prisma schema; Role enum (STUDENT|TEACHER); TaskStatus enum (TODO|IN_PROGRESS|DONE|BLOCKED); User + Project + ProjectMembership (Ph2-3); Task model (Ph4) now has dependenciesFrom/dependenciesTo relations; TaskDependency model (id UUID, fromTaskId/toTaskId FK→Task onDelete:Cascade, @@unique([fromTaskId,toTaskId]), @@map("task_dependencies"))
+│   │   └── schema.prisma                ✓ Phase 6 — Prisma schema; Role enum (STUDENT|TEACHER); TaskStatus enum (TODO|IN_PROGRESS|DONE|BLOCKED); User + Project + ProjectMembership (Ph2-3); Task model (Ph4); TaskDependency model (Ph5); TaskSubmission model (@@unique([taskId,studentId]), isGraded bool, actualHours, comment, submittedAt); Grade model (taskSubmissionId @unique, score Float, comment, gradedAt)
 │   │
 │   └── src/
 │       ├── main.ts                      ✓ Phase 1 — NestJS bootstrap; global ValidationPipe; port from ConfigService
@@ -77,7 +79,7 @@ students_projects/
 │       │       └── update-project.dto.ts ✓ Phase 3 — PartialType(CreateProjectDto) from @nestjs/swagger
 │       │
 │       ├── tasks/
-│       │   ├── tasks.module.ts          ✓ Phase 5 — imports DependenciesModule (for DependenciesService injection); registers TasksController + TasksService; exports TasksService
+│       │   ├── tasks.module.ts          ✓ Phase 6 — imports DependenciesModule only; registers TasksController + TasksService; exports TasksService (GradingModule import removed)
 │       │   ├── tasks.controller.ts      ✓ Phase 4 — @Controller() no prefix; POST projects/:projectId/tasks (TEACHER 201); GET projects/:projectId/tasks (both); PATCH tasks/:id/status (STUDENT); PATCH tasks/:id (TEACHER); DELETE tasks/:id (TEACHER 204)
 │       │   ├── tasks.service.ts         ✓ Phase 5 — injects DependenciesService; findAll() includes dependenciesTo with predecessor status → real blockedBy titles; updateStatus() triggers recalculateBlocking() on DONE; remove() triggers recalculateBlocking(); validateTransition() rejects BLOCKED tasks (422)
 │       │   └── dto/
@@ -99,12 +101,15 @@ students_projects/
 │       │   └── analytics.service.ts     [ Phase 7 ] — computeAnalytics(): topological sort (Kahn's), CPM forward/backward pass, Float, critical path extraction, progress (weighted sum), velocity, T_forecast, overdue detection
 │       │
 │       └── grading/
-│           ├── grading.module.ts        ✓ Phase 1 (stub) — empty @Module({}); expanded Phase 6: Domain module for submission queue and grading
-│           ├── grading.controller.ts    [ Phase 6 ] — GET /projects/:id/submissions; POST /submissions/:id/grade
-│           ├── grading.service.ts       [ Phase 6 ] — submitTask(), listSubmissions(), assignGrade(), getStudentGrades()
+│           ├── grading.module.ts        ✓ Phase 6 — wired with GradingController + GradingService; exports GradingService
+│           ├── grading.controller.ts    ✓ Phase 6 — POST tasks/:id/submit (STUDENT 201); GET projects/:id/submissions (TEACHER); POST submissions/:id/grade (TEACHER 201); GET users/me/grades (STUDENT)
+│           ├── grading.service.ts       ✓ Phase 6 — submitTask() (validates IN_PROGRESS; 409 on dup; $transaction create+actualHours write); getProjectSubmissions() (owner check; isGraded:false filter); gradeSubmission() (owner check; 409 if already graded; $transaction); getMyGrades(); P2002 catch → ConflictException
+│           ├── grading.service.spec.ts  ✓ Phase 6 — Jest unit tests (15 cases): all 4 service methods; guards NotFoundException/ForbiddenException/UnprocessableEntityException/ConflictException + success paths
 │           └── dto/
-│               ├── submit-task.dto.ts   [ Phase 6 ] — actualHours, optional comment/link
-│               └── grade.dto.ts         [ Phase 6 ] — score (numeric), optional comment
+│               ├── submit-task.dto.ts   ✓ Phase 6 — actualHours (@IsNumber @Min 0.1 @Max 10000); comment (@IsOptional @MaxLength 1000)
+│               └── task-submission.dto.ts ✓ Phase 6 — TaskSubmissionDto: id, taskId, taskTitle, studentId, studentName, actualHours, comment, submittedAt, isGraded
+│               ├── create-grade.dto.ts  ✓ Phase 6 — score (@IsNumber @Min 0 @Max 100); comment (@IsOptional @MaxLength 1000)
+│               └── grade.dto.ts         ✓ Phase 6 — GradeDto: id, taskSubmissionId, taskId, taskTitle, score, comment, gradedAt, teacherId
 │
 ├── frontend/                            React SPA
 │   ├── index.html                       ✓ Phase 1 — HTML entry point; lang="uk"; mounts <div id="root">
@@ -115,7 +120,7 @@ students_projects/
 │   │
 │   └── src/
 │       ├── main.tsx                     ✓ Phase 1 — Mounts App inside QueryClientProvider; imports Inter 400/500/600/700
-│       ├── App.tsx                      ✓ Phase 4 — BrowserRouter; routes: /login, /register, /projects, /projects/new (Teacher only), /projects/:id, /projects/:id/tasks; ProtectedRoute with optional requiredRole
+│       ├── App.tsx                      ✓ Phase 6 — BrowserRouter; routes: /login, /register, /projects, /projects/new (Teacher only), /projects/:id, /projects/:id/tasks, /grades (Student), /projects/:id/submissions (Teacher; requiredRole guard); ProtectedRoute with optional requiredRole
 │       │
 │       ├── api/
 │       │   ├── axios.ts                 ✓ Phase 1 — Axios instance (baseURL=/api/v1); request interceptor injects Authorization: Bearer <token>; 401 response interceptor calls logout()
@@ -123,7 +128,7 @@ students_projects/
 │       │   ├── projects.api.ts          ✓ Phase 3 — getProjectsApi(), getProjectApi(id), createProjectApi(data), updateProjectApi(id,data), deleteProjectApi(id), joinProjectApi(id), getMembersApi(id); exports ProjectDto, ProjectListItemDto, MemberDto, JoinResponse interfaces
 │       │   ├── tasks.api.ts             ✓ Phase 4 — getTasksApi(projectId), createTaskApi(projectId, data), updateTaskApi(id, data), deleteTaskApi(id), updateTaskStatusApi(id, data); exports TaskDto interface
 │       │   ├── dependencies.api.ts      ✓ Phase 5 — getDependenciesApi(projectId), createDependencyApi(projectId, data), deleteDependencyApi(id); exports DependencyDto interface
-│       │   ├── grading.api.ts           [ Phase 6 ] — submitTask(), getSubmissions(), gradeSubmission(), getMyGrades()
+│       │   ├── grading.api.ts           ✓ Phase 6 — submitTaskApi(taskId, data), getProjectSubmissionsApi(projectId), gradeSubmissionApi(submissionId, data), getMyGradesApi()
 │       │   └── analytics.api.ts         [ Phase 7 ] — getAnalytics()
 │       │
 │       ├── store/
@@ -131,13 +136,16 @@ students_projects/
 │       │   ├── projectStore.ts          ✓ Phase 3 — Zustand store (no persist); activeProjectId + setActiveProjectId; mutation actions: createProject(), updateProject(), deleteProject(), joinProject() — wrap projects.api.ts calls
 │       │   ├── taskStore.ts             ✓ Phase 4 — Zustand store (no persist, stateless); thin dispatch layer: createTask(), updateTask(), deleteTask(), updateTaskStatus() — wrap tasks.api.ts calls
 │       │   └── dependencyStore.ts       ✓ Phase 5 — Zustand store (no persist, stateless); createDependency(projectId, data), deleteDependency(id) — wrap dependencies.api.ts calls
+│           └── gradingStore.ts          ✓ Phase 6 — Zustand store (no persist); submitTask(), gradeSubmission() for mutations; getProjectSubmissions(), getMyGrades() for TanStack Query read delegates
 │       │
+│       ├── types/
+│       │   └── grading.ts               ✓ Phase 6 — TaskSubmissionDto + GradeDto interfaces (mirror backend response shapes)
 │       ├── router/
 │       │   └── index.tsx                ✓ Phase 1 — ProtectedRoute component: reads authStore.token; redirects to /login if absent; optional requiredRole prop
 │       │
 │       ├── components/
 │       │   ├── layout/
-│       │   │   └── Header.tsx           ✓ Phase 1 — Fixed top nav bar (bg #111827); brand name left; logout button right (conditional on user)
+│       │   │   └── Header.tsx           ✓ Phase 6 — Fixed top nav bar (bg #111827); brand name left; nav links: “Мої оцінки” for STUDENT (/grades); logout button right
 │       │   ├── auth/
 │       │   │   └── ProtectedRoute.tsx   [ Phase 9 ] — Will be moved here from router/index.tsx in Phase 9 polish
 │       │   ├── projects/
@@ -150,6 +158,9 @@ students_projects/
 │       │   │   ├── StatusBadge.tsx      ✓ Phase 4 — Pill badge per status: TODO(#6B7280 "Очікує"), IN_PROGRESS(#3B82F6 "В процесі"), DONE(#22C55E "Виконано"), BLOCKED(#EF4444 "Заблоковано")
 │       │   │   ├── BlockedTooltip.tsx   ✓ Phase 5 — Wraps StatusBadge with CSS group hover tooltip; lists all blockedBy task names in red; tooltip appears above badge; z-50 overlay
 │       │   │   └── DependencyPanel.tsx  ✓ Phase 5 — Teacher-only panel below task grid; queries ['projects',id,'dependencies']; lists existing deps as "A → B" rows with delete button; two-select add form (fromTask/toTask filtered to prevent self-dep selection); invalidates dependencies+tasks queries on change; displays 422 cycle errors
+│           ├── grading/
+│           │   ├── SubmitTaskModal.tsx  ✓ Phase 6 — Student modal: actualHours (min 0.1) + comment; useMutation via gradingStore.submitTask(); invalidates project tasks on success
+│           │   └── GradeModal.tsx       ✓ Phase 6 — Teacher modal: score (0–100) + comment; useMutation via gradingStore.gradeSubmission(); invalidates submissions on success
 │       │   └── analytics/
 │       │       ├── DagGraph.tsx         [ Phase 8 ] — React Flow DAG; nodes color-coded by status; critical path highlighted amber (#F59E0B); hover tooltip: name, status, weight, priority, ES, EF, Float
 │       │       ├── CriticalPathTable.tsx [ Phase 8 ] — Table of critical path tasks in topological order; columns: Task, ES, EF, LS, LF, Float; footer: total duration
@@ -164,12 +175,12 @@ students_projects/
 │           │   ├── ProjectNewPage.tsx   ✓ Phase 3 — Teacher-only; ProjectForm wrapped in useMutation; on success invalidates ['projects'] + navigate to /projects
 │           │   └── ProjectDetailPage.tsx ✓ Phase 3 — TEACHER: project info, collapsible edit form (ProjectForm), delete button, MembersTable; STUDENT: project info + "Перейти до завдань" link
 │           ├── tasks/
-│           │   ├── TasksPage.tsx        ✓ Phase 5 — /projects/:id/tasks; breadcrumb + header; loading skeletons; empty state; grid of TaskCards; DependencyPanel rendered below grid for TEACHER role; TaskModal for create/edit
-│           │   └── SubmissionsPage.tsx  [ Phase 6 ] — Teacher: pending submission queue (student name, task, time, comment); inline grading modal per row
+│           │   ├── TasksPage.tsx        ✓ Phase 6 — /projects/:id/tasks; breadcrumb + header; loading skeletons; empty state; grid of TaskCards; DependencyPanel for TEACHER; TaskModal for create/edit; SubmitTaskModal for student submission; “Здані роботи” link for TEACHER
+│           │   └── SubmissionsPage.tsx  ✓ Phase 6 — /projects/:id/submissions (TEACHER); table: Студент, Завдання, Год., Коментар, Дата, Дія; “Оцінити” button opens GradeModal; empty state; back link to project
 │           ├── analytics/
 │           │   └── AnalyticsPage.tsx    [ Phase 8 ] — DAG (DagGraph) + Recharts status chart + CriticalPathTable + ForecastSection; sidebar section navigation
 │           └── grades/
-│               └── GradesPage.tsx       [ Phase 6 ] — Student: table of all received grades (task, score, comment, date); empty state when no grades
+│               └── GradesPage.tsx       ✓ Phase 6 — /grades (STUDENT); table: Завдання, Оцінка (X.X/100), Коментар, Дата; alternating row shading; empty state
 │
 └── shared/                              Shared Zod validation schemas
     ├── package.json                     ✓ Phase 1 — name: @students-projects/shared; main: ./src/index.ts; only dep: zod
