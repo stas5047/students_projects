@@ -204,13 +204,13 @@
 **Goal:** Interactive DAG and all analytics sections rendered on the analytics page.
 
 ### Frontend
-- [ ] `/projects/:id/analytics` page with React Flow DAG:
+- [x] `/projects/:id/analytics` page with React Flow DAG:
   - Nodes color-coded by task status (Design System §4.5)
   - Critical path edges/nodes highlighted in amber/orange
   - Hover tooltip per node: name, status, weight, priority, ES, EF, Float
-- [ ] **Progress section**: weighted progress percentage + Recharts chart of task counts by status
-- [ ] **Critical Path section**: tasks in topological order, ES / EF / LS / LF / Float per task, total critical path duration
-- [ ] **Forecast section**: velocity coefficient, forecasted completion date, deviation from planned end date (in days), warning list of overdue tasks
+- [x] **Progress section**: weighted progress percentage + Recharts chart of task counts by status
+- [x] **Critical Path section**: tasks in topological order, ES / EF / LS / LF / Float per task, total critical path duration
+- [x] **Forecast section**: velocity coefficient, forecasted completion date, deviation from planned end date (in days), warning list of overdue tasks
 
 ### ✅ Acceptance Criteria
 - All FR-ANAL-01 through FR-ANAL-04 are implemented

@@ -151,23 +151,35 @@ export default function ProjectDetailPage() {
       )}
 
       {user?.role === 'TEACHER' && (
-        <div className="bg-white border border-[#E5E7EB] rounded-lg p-6">
+        <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 flex flex-wrap gap-3">
           <Link
             to={`/projects/${id}/tasks`}
             className="inline-block bg-[#111827] text-white text-sm font-medium px-6 py-2.5 rounded-md hover:bg-[#1F2937] transition-colors"
           >
             Керувати завданнями
           </Link>
+          <Link
+            to={`/projects/${id}/analytics`}
+            className="inline-block border border-[#D1D5DB] text-[#111827] text-sm font-medium px-6 py-2.5 rounded-md hover:bg-[#F9FAFB] transition-colors"
+          >
+            Аналітика
+          </Link>
         </div>
       )}
 
       {user?.role === 'STUDENT' && (
-        <div className="bg-white border border-[#E5E7EB] rounded-lg p-6">
+        <div className="bg-white border border-[#E5E7EB] rounded-lg p-6 flex flex-wrap gap-3">
           <Link
             to={`/projects/${id}/tasks`}
             className="inline-block bg-[#111827] text-white text-sm font-medium px-6 py-2.5 rounded-md hover:bg-[#1F2937] transition-colors"
           >
             Перейти до завдань
+          </Link>
+          <Link
+            to={`/projects/${id}/analytics`}
+            className="inline-block border border-[#D1D5DB] text-[#111827] text-sm font-medium px-6 py-2.5 rounded-md hover:bg-[#F9FAFB] transition-colors"
+          >
+            Аналітика
           </Link>
         </div>
       )}

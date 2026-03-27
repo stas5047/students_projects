@@ -9,6 +9,7 @@ import ProjectDetailPage from '@/pages/projects/ProjectDetailPage';
 import TasksPage from '@/pages/tasks/TasksPage';
 import SubmissionsPage from '@/pages/projects/SubmissionsPage';
 import GradesPage from '@/pages/grades/GradesPage';
+import AnalyticsPage from '@/pages/analytics/AnalyticsPage';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
             </Route>
             <Route path="/projects/:id" element={<ProjectDetailPage />} />
             <Route path="/projects/:id/tasks" element={<TasksPage />} />
+            <Route path="/projects/:id/analytics" element={<AnalyticsPage />} />
             <Route
               path="/projects/:id/submissions"
               element={<ProtectedRoute requiredRole="TEACHER" />}

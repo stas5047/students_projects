@@ -136,17 +136,21 @@ students_projects/
 │       │   ├── tasks.api.ts             ✓ Phase 4 — getTasksApi(projectId), createTaskApi(projectId, data), updateTaskApi(id, data), deleteTaskApi(id), updateTaskStatusApi(id, data); exports TaskDto interface
 │       │   ├── dependencies.api.ts      ✓ Phase 5 — getDependenciesApi(projectId), createDependencyApi(projectId, data), deleteDependencyApi(id); exports DependencyDto interface
 │       │   ├── grading.api.ts           ✓ Phase 6 — submitTaskApi(taskId, data), getProjectSubmissionsApi(projectId), gradeSubmissionApi(submissionId, data), getMyGradesApi()
-│       │   └── analytics.api.ts         [ Phase 7 ] — getAnalytics()
+│       │   └── analytics.api.ts         ✓ Phase 8 — getAnalyticsApi(projectId): GET /projects/:id/analytics → AnalyticsDto
 │       │
 │       ├── store/
 │       │   ├── authStore.ts             ✓ Phase 2 — Zustand 5.x + persist middleware (key: "auth"); token, user (id/firstName/lastName/role), setAuth, logout; register() and login() actions call API then getMeApi() to populate user
 │       │   ├── projectStore.ts          ✓ Phase 3 — Zustand store (no persist); activeProjectId + setActiveProjectId; mutation actions: createProject(), updateProject(), deleteProject(), joinProject() — wrap projects.api.ts calls
 │       │   ├── taskStore.ts             ✓ Phase 4 — Zustand store (no persist, stateless); thin dispatch layer: createTask(), updateTask(), deleteTask(), updateTaskStatus() — wrap tasks.api.ts calls
-│       │   └── dependencyStore.ts       ✓ Phase 5 — Zustand store (no persist, stateless); createDependency(projectId, data), deleteDependency(id) — wrap dependencies.api.ts calls
-│           └── gradingStore.ts          ✓ Phase 6 — Zustand store (no persist); submitTask(), gradeSubmission() for mutations; getProjectSubmissions(), getMyGrades() for TanStack Query read delegates
+│       │   ├── dependencyStore.ts       ✓ Phase 5 — Zustand store (no persist, stateless); createDependency(projectId, data), deleteDependency(id) — wrap dependencies.api.ts calls
+│       │   ├── gradingStore.ts          ✓ Phase 6 — Zustand store (no persist); submitTask(), gradeSubmission() for mutations; getProjectSubmissions(), getMyGrades() for TanStack Query read delegates
+│       │   └── analyticsStore.ts        ✓ Phase 8 — Zustand store (no persist, stateless); fetchAnalytics(projectId) — thin wrapper over getAnalyticsApi
 │       │
 │       ├── types/
-│       │   └── grading.ts               ✓ Phase 6 — TaskSubmissionDto + GradeDto interfaces (mirror backend response shapes)
+│       │   ├── grading.ts               ✓ Phase 6 — TaskSubmissionDto + GradeDto interfaces (mirror backend response shapes)
+│       │   └── analytics.ts             ✓ Phase 8 — TaskStatus, AnalyticsNodeDto (id/title/status/weight/priority/estimatedHours/actualHours/es/ef/ls/lf/float/isCritical/dependsOn), AnalyticsDto
+│       ├── utils/
+│       │   └── dag-layout.ts            ✓ Phase 8 — computeDagLayout(nodes): pure TS BFS Sugiyama layer assignment; builds successor map → BFS assigns layers → groups by layer sorted by priority desc → emits {id,x,y}[] at 220px/110px spacing
 │       ├── router/
 │       │   └── index.tsx                ✓ Phase 1 — ProtectedRoute component: reads authStore.token; redirects to /login if absent; optional requiredRole prop
 │       │
@@ -169,9 +173,11 @@ students_projects/
 │           │   ├── SubmitTaskModal.tsx  ✓ Phase 6 — Student modal: actualHours (min 0.1) + comment; useMutation via gradingStore.submitTask(); invalidates project tasks on success
 │           │   └── GradeModal.tsx       ✓ Phase 6 — Teacher modal: score (0–100) + comment; useMutation via gradingStore.gradeSubmission(); invalidates submissions on success
 │       │   └── analytics/
-│       │       ├── DagGraph.tsx         [ Phase 8 ] — React Flow DAG; nodes color-coded by status; critical path highlighted amber (#F59E0B); hover tooltip: name, status, weight, priority, ES, EF, Float
-│       │       ├── CriticalPathTable.tsx [ Phase 8 ] — Table of critical path tasks in topological order; columns: Task, ES, EF, LS, LF, Float; footer: total duration
-│       │       └── ForecastSection.tsx  [ Phase 8 ] — Velocity coefficient, forecasted completion date, deviation in days, overdue task warning list
+│       │       ├── DagGraph.tsx         ✓ Phase 8 — @xyflow/react canvas; nodeTypes={dagNode:DagNode} (stable ref outside component); useMemo for rfNodes+rfEdges; critical edges amber (#F59E0B 2px), others gray; fitView + Background + Controls
+│       │       ├── DagNode.tsx          ✓ Phase 8 — Custom React Flow node (180px wide); border color by status/isCritical; CSS group-hover tooltip with 7 fields (Назва/Статус/Вага/Пріоритет/ES/EF/Float); Handle Left=target, Right=source
+│       │       ├── ProgressSection.tsx  ✓ Phase 8 — Progress bar (green fill, inline width%) + Recharts BarChart layout="vertical" with 4 status bars (Cell per entry for color)
+│       │       ├── CriticalPathTable.tsx ✓ Phase 8 — Table sorted by criticalPath order; columns: №/Назва/ES/EF/LS/LF/Float (toFixed 1); amber task title; footer: total duration
+│       │       └── ForecastSection.tsx  ✓ Phase 8 — 2×2 grid: velocity/plannedDate/forecastedDate/deviation (red=late, green=early); overdue warning box in red when overdueTaskIds.length > 0
 │       │
 │       └── pages/
 │           ├── auth/
@@ -180,12 +186,12 @@ students_projects/
 │           ├── projects/
 │           │   ├── ProjectsPage.tsx     ✓ Phase 3 — TEACHER: grid of own projects + "Створити проєкт" button; STUDENT: grid of all projects with isMember indicator; loading skeleton; empty state
 │           │   ├── ProjectNewPage.tsx   ✓ Phase 3 — Teacher-only; ProjectForm wrapped in useMutation; on success invalidates ['projects'] + navigate to /projects
-│           │   └── ProjectDetailPage.tsx ✓ Phase 3 — TEACHER: project info, collapsible edit form (ProjectForm), delete button, MembersTable; STUDENT: project info + "Перейти до завдань" link
+│           │   └── ProjectDetailPage.tsx ✓ Phase 8 — TEACHER: project info, edit form, delete, MembersTable, "Керувати завданнями" + "Аналітика" links; STUDENT: project info + "Перейти до завдань" + "Аналітика" links
 │           ├── tasks/
 │           │   ├── TasksPage.tsx        ✓ Phase 6 — /projects/:id/tasks; breadcrumb + header; loading skeletons; empty state; grid of TaskCards; DependencyPanel for TEACHER; TaskModal for create/edit; SubmitTaskModal for student submission; “Здані роботи” link for TEACHER
 │           │   └── SubmissionsPage.tsx  ✓ Phase 6 — /projects/:id/submissions (TEACHER); table: Студент, Завдання, Год., Коментар, Дата, Дія; “Оцінити” button opens GradeModal; empty state; back link to project
 │           ├── analytics/
-│           │   └── AnalyticsPage.tsx    [ Phase 8 ] — DAG (DagGraph) + Recharts status chart + CriticalPathTable + ForecastSection; sidebar section navigation
+│           │   └── AnalyticsPage.tsx    ✓ Phase 8 — /projects/:id/analytics (both roles); breadcrumb; TanStack Query staleTime=30s; 3-skeleton loading; error + empty guard; 4 SectionCards: DagGraph + ProgressSection + CriticalPathTable + ForecastSection
 │           └── grades/
 │               └── GradesPage.tsx       ✓ Phase 6 — /grades (STUDENT); table: Завдання, Оцінка (X.X/100), Коментар, Дата; alternating row shading; empty state
 │
