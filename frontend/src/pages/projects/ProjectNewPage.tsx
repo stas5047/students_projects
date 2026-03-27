@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { useProjectStore } from '@/store/projectStore';
 import ProjectForm from '@/components/projects/ProjectForm';
 import type { CreateProjectInput } from '@students-projects/shared';
@@ -13,8 +14,16 @@ export default function ProjectNewPage() {
   const mutation = useMutation({
     mutationFn: (data: CreateProjectInput) => createProject(data),
     onSuccess: () => {
+      toast.success('Проєкт створено');
       void queryClient.invalidateQueries({ queryKey: ['projects'] });
       navigate('/projects');
+    },
+    onError: (err) => {
+      const msg =
+        axios.isAxiosError(err) && err.response?.data?.message
+          ? String(err.response.data.message)
+          : 'Помилка створення проєкту';
+      toast.error(msg);
     },
   });
 
@@ -25,14 +34,6 @@ export default function ProjectNewPage() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-8">
       <h1 className="text-2xl font-bold text-[#111827] mb-6">Новий проєкт</h1>
-
-      {mutation.isError && (
-        <div className="mb-4 text-sm text-[#EF4444] bg-red-50 border border-red-200 rounded-md px-3 py-2">
-          {axios.isAxiosError(mutation.error) && mutation.error.response?.data?.message
-            ? String(mutation.error.response.data.message)
-            : 'Помилка створення проєкту'}
-        </div>
-      )}
 
       <div className="bg-white border border-[#E5E7EB] rounded-lg p-6">
         <ProjectForm

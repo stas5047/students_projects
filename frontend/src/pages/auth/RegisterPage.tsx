@@ -46,77 +46,77 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-lg border border-gray-200 shadow-sm p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Реєстрація</h1>
+    <div className="min-h-screen flex items-center justify-center bg-white px-4">
+      <div className="w-full max-w-md bg-white rounded-lg border border-[#E5E7EB] shadow-sm p-8">
+        <h1 className="text-2xl font-bold text-[#111827] mb-6">Реєстрація</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           {errors.root && (
-            <p className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+            <p className="text-sm text-[#EF4444] border border-[#EF4444] rounded-md px-3 py-2">
               {errors.root.message}
             </p>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[#111827] mb-1">
               Ім'я
             </label>
             <input
               type="text"
               {...register('firstName')}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
             />
             {errors.firstName && (
-              <p className="mt-1 text-xs text-red-500">{errors.firstName.message}</p>
+              <p className="mt-1 text-xs text-[#EF4444]">{errors.firstName.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[#111827] mb-1">
               Прізвище
             </label>
             <input
               type="text"
               {...register('lastName')}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
             />
             {errors.lastName && (
-              <p className="mt-1 text-xs text-red-500">{errors.lastName.message}</p>
+              <p className="mt-1 text-xs text-[#EF4444]">{errors.lastName.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[#111827] mb-1">
               Email
             </label>
             <input
               type="email"
               {...register('email')}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
               placeholder="you@example.com"
             />
             {errors.email && (
-              <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-[#EF4444]">{errors.email.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[#111827] mb-1">
               Пароль
             </label>
             <input
               type="password"
               {...register('password')}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
               placeholder="Мінімум 8 символів"
             />
             {errors.password && (
-              <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-[#EF4444]">{errors.password.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-[#111827] mb-1">
               Роль
             </label>
             <div className="flex">
@@ -125,8 +125,8 @@ export default function RegisterPage() {
                 onClick={() => setValue('role', 'STUDENT')}
                 className={`flex-1 py-2 text-sm font-medium rounded-l-md border transition-colors ${
                   selectedRole === 'STUDENT'
-                    ? 'bg-gray-900 text-white border-gray-900'
-                    : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50'
+                    ? 'bg-[#111827] text-white border-[#111827]'
+                    : 'bg-white text-[#111827] border-[#D1D5DB] hover:bg-[#F9FAFB]'
                 }`}
               >
                 Студент
@@ -136,30 +136,30 @@ export default function RegisterPage() {
                 onClick={() => setValue('role', 'TEACHER')}
                 className={`flex-1 py-2 text-sm font-medium rounded-r-md border-t border-b border-r transition-colors ${
                   selectedRole === 'TEACHER'
-                    ? 'bg-gray-900 text-white border-gray-900'
-                    : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50'
+                    ? 'bg-[#111827] text-white border-[#111827]'
+                    : 'bg-white text-[#111827] border-[#D1D5DB] hover:bg-[#F9FAFB]'
                 }`}
               >
                 Викладач
               </button>
             </div>
             {errors.role && (
-              <p className="mt-1 text-xs text-red-500">{errors.role.message}</p>
+              <p className="mt-1 text-xs text-[#EF4444]">{errors.role.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gray-900 text-white text-sm font-medium py-2.5 rounded-md hover:bg-gray-800 disabled:opacity-50 transition-colors"
+            className="w-full bg-[#111827] text-white text-sm font-medium py-2.5 rounded-md hover:bg-[#1F2937] disabled:opacity-50 transition-colors"
           >
             {isSubmitting ? 'Завантаження...' : 'Зареєструватися'}
           </button>
         </form>
 
-        <p className="mt-4 text-sm text-center text-gray-600">
+        <p className="mt-4 text-sm text-center text-[#4B5563]">
           Вже є акаунт?{' '}
-          <Link to="/login" className="text-gray-900 font-medium hover:underline">
+          <Link to="/login" className="text-[#111827] font-medium hover:underline">
             Увійти
           </Link>
         </p>

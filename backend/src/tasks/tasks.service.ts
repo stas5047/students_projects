@@ -38,6 +38,7 @@ export class TasksService {
     if (project.createdById !== teacherId) {
       throw new ForbiddenException('Ви не є власником цього проєкту');
     }
+    await this.assertWeightBudget(projectId, dto.weight);
 
     const task = await this.prisma.task.create({
       data: {
@@ -93,6 +94,9 @@ export class TasksService {
     });
     if (!task) throw new NotFoundException('Завдання не знайдено');
     this.assertTaskOwner(task, teacherId);
+    if (dto.weight !== undefined) {
+      await this.assertWeightBudget(task.projectId, dto.weight, taskId);
+    }
 
     const updated = await this.prisma.task.update({
       where: { id: taskId },
@@ -159,6 +163,24 @@ export class TasksService {
     if (allowed[current] !== next) {
       throw new UnprocessableEntityException(
         `Перехід зі статусу ${current} до ${next} не дозволений`,
+      );
+    }
+  }
+
+  private async assertWeightBudget(
+    projectId: string,
+    newWeight: number,
+    excludeTaskId?: string,
+  ): Promise<void> {
+    const tasks = await this.prisma.task.findMany({
+      where: { projectId, ...(excludeTaskId ? { id: { not: excludeTaskId } } : {}) },
+      select: { weight: true },
+    });
+    const existingSum = tasks.reduce((sum, t) => sum + t.weight, 0);
+    if (existingSum + newWeight > 1.0 + 1e-9) {
+      const available = Math.max(0, 1.0 - existingSum);
+      throw new UnprocessableEntityException(
+        `Сума ваг завдань перевищує 1.0. Поточна сума: ${existingSum.toFixed(2)}, доступно: ${available.toFixed(2)}`,
       );
     }
   }

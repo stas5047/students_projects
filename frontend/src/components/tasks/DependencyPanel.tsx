@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { getDependenciesApi } from '@/api/dependencies.api';
 import { useDependencyStore } from '@/store/dependencyStore';
 import type { TaskDto } from '@/api/tasks.api';
@@ -18,7 +19,6 @@ export default function DependencyPanel({ projectId, tasks }: Props) {
   const [fromTaskId, setFromTaskId] = useState('');
   const [toTaskId, setToTaskId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { data: dependencies = [], isLoading } = useQuery({
     queryKey: ['projects', projectId, 'dependencies'],
@@ -34,18 +34,18 @@ export default function DependencyPanel({ projectId, tasks }: Props) {
   const handleCreate = async () => {
     if (!fromTaskId || !toTaskId) return;
     setIsSubmitting(true);
-    setSubmitError(null);
     try {
       await createDependency(projectId, { fromTaskId, toTaskId });
       setFromTaskId('');
       setToTaskId('');
+      toast.success('Залежність додано');
       invalidate();
     } catch (err) {
       const message =
         axios.isAxiosError(err)
           ? String(err.response?.data?.message ?? 'Помилка додавання залежності')
           : 'Помилка додавання залежності';
-      setSubmitError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -54,9 +54,10 @@ export default function DependencyPanel({ projectId, tasks }: Props) {
   const handleDelete = async (id: string) => {
     try {
       await deleteDependency(id);
+      toast.success('Залежність видалено');
       invalidate();
     } catch {
-      // deletion errors are silent — the list will remain unchanged
+      toast.error('Помилка видалення залежності');
     }
   };
 
@@ -141,9 +142,6 @@ export default function DependencyPanel({ projectId, tasks }: Props) {
           </button>
         </div>
 
-        {submitError && (
-          <p className="mt-2 text-xs text-[#EF4444]">{submitError}</p>
-        )}
       </div>
     </div>
   );

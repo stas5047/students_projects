@@ -155,20 +155,21 @@ students_projects/
 │       │   └── index.tsx                ✓ Phase 1 — ProtectedRoute component: reads authStore.token; redirects to /login if absent; optional requiredRole prop
 │       │
 │       ├── components/
+│       │   ├── common/
+│       │   │   └── ErrorBoundary.tsx    ✓ Phase 9 — React class component; two-tier usage (root in main.tsx wraps App, inner in App.tsx wraps Routes); fallback: “Щось пішло не так” + “Перезавантажити” button (window.location.reload())
 │       │   ├── layout/
 │       │   │   └── Header.tsx           ✓ Phase 6 — Fixed top nav bar (bg #111827); brand name left; nav links: “Мої оцінки” for STUDENT (/grades); logout button right
-│       │   ├── auth/
-│       │   │   └── ProtectedRoute.tsx   [ Phase 9 ] — Will be moved here from router/index.tsx in Phase 9 polish
 │       │   ├── projects/
 │       │   │   ├── ProjectCard.tsx      ✓ Phase 3 — Card: title, description, dates; STUDENT: "Приєднатися" button (disabled/green badge if isMember); TEACHER: edit icon → detail page, delete button (confirm + mutation)
 │       │   │   ├── ProjectForm.tsx      ✓ Phase 3 — Reusable RHF + Zod create/edit form; date inputs convert YYYY-MM-DD → ISO string; props: defaultValues, onSubmit, isSubmitting, submitLabel
 │       │   │   └── MembersTable.tsx     ✓ Phase 3 — Table of project members (firstName, lastName, email, joinedAt); alternating row shading; empty state
 │       │   ├── tasks/
-│       │   │   ├── TaskCard.tsx         ✓ Phase 5 — Task card with StatusBadge; BLOCKED badge wrapped in BlockedTooltip (shows blockedBy names on hover); Student buttons hidden when status=BLOCKED; Teacher: edit/delete icons; Student: "Розпочати"/"Позначити як виконане" buttons
-│       │   │   ├── TaskModal.tsx        ✓ Phase 4 — Create/edit modal; key={task?.id??'create'} re-mount; zodResolver(createTaskSchema|updateTaskSchema); fields: title, description, weight, priority, estimatedHours; root error on API failure
+│       │   │   ├── TaskCard.tsx         ✓ Phase 9 — Task card with StatusBadge; toast on delete/status success and error; removed inline status/delete error blocks
+│       │   │   ├── TaskModal.tsx        ✓ Phase 9 — Create/edit modal; adds useQuery for project tasks (cache hit); watch('weight') for live sum; WeightHint below weight input; toast on success/error
+│       │   │   ├── WeightHint.tsx       ✓ Phase 9 — Presentational hint: "Зайнято: X.XX / 1.00 — залишилось: Y.YY"; color: neutral(≥0.1), amber(<0.1), red(<0)
 │       │   │   ├── StatusBadge.tsx      ✓ Phase 4 — Pill badge per status: TODO(#6B7280 "Очікує"), IN_PROGRESS(#3B82F6 "В процесі"), DONE(#22C55E "Виконано"), BLOCKED(#EF4444 "Заблоковано")
 │       │   │   ├── BlockedTooltip.tsx   ✓ Phase 5 — Wraps StatusBadge with CSS group hover tooltip; lists all blockedBy task names in red; tooltip appears above badge; z-50 overlay
-│       │   │   └── DependencyPanel.tsx  ✓ Phase 5 — Teacher-only panel below task grid; queries ['projects',id,'dependencies']; lists existing deps as "A → B" rows with delete button; two-select add form (fromTask/toTask filtered to prevent self-dep selection); invalidates dependencies+tasks queries on change; displays 422 cycle errors
+│       │   │   └── DependencyPanel.tsx  ✓ Phase 9 — Teacher-only dependency panel; toasts on add/delete success and error; replaced silent delete catch and inline submitError with toasts
 │           ├── grading/
 │           │   ├── SubmitTaskModal.tsx  ✓ Phase 6 — Student modal: actualHours (min 0.1) + comment; useMutation via gradingStore.submitTask(); invalidates project tasks on success
 │           │   └── GradeModal.tsx       ✓ Phase 6 — Teacher modal: score (0–100) + comment; useMutation via gradingStore.gradeSubmission(); invalidates submissions on success
@@ -181,8 +182,8 @@ students_projects/
 │       │
 │       └── pages/
 │           ├── auth/
-│           │   ├── LoginPage.tsx        ✓ Phase 2 — Single centered card; email + password; inline Zod errors; server error as root form error; navigates to /projects on success
-│           │   └── RegisterPage.tsx     ✓ Phase 2 — Single centered card; firstName, lastName, email, password; Student/Teacher toggle button group (two adjacent buttons per SRS §4.6); default role STUDENT
+│           │   ├── LoginPage.tsx        ✓ Phase 9 — Single centered card; email + password; inline Zod errors; all Tailwind utilities replaced with explicit Design System hex tokens
+│           │   └── RegisterPage.tsx     ✓ Phase 9 — Single centered card; firstName, lastName, email, password; Student/Teacher toggle button group; all Tailwind utilities replaced with explicit Design System hex tokens
 │           ├── projects/
 │           │   ├── ProjectsPage.tsx     ✓ Phase 3 — TEACHER: grid of own projects + "Створити проєкт" button; STUDENT: grid of all projects with isMember indicator; loading skeleton; empty state
 │           │   ├── ProjectNewPage.tsx   ✓ Phase 3 — Teacher-only; ProjectForm wrapped in useMutation; on success invalidates ['projects'] + navigate to /projects

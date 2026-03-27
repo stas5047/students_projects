@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import axios from 'axios';
+import { toast } from 'sonner';
 import type { TaskDto } from '@/api/tasks.api';
 import { useGradingStore } from '@/store/gradingStore';
 
@@ -49,6 +50,7 @@ export default function SubmitTaskModal({ task, projectId, onClose }: Props) {
         comment: data.comment || undefined,
       }),
     onSuccess: () => {
+      toast.success('Роботу здано на перевірку');
       void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'tasks'] });
       onClose();
     },
@@ -58,6 +60,7 @@ export default function SubmitTaskModal({ task, projectId, onClose }: Props) {
           ? String(err.response.data.message)
           : 'Помилка. Спробуйте ще раз.';
       setError('root', { message: msg });
+      toast.error(msg);
     },
   });
 

@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { createTaskSchema, updateTaskSchema, type CreateTaskInput } from '@students-projects/shared';
 import { useTaskStore } from '@/store/taskStore';
-import type { TaskDto } from '@/api/tasks.api';
+import { getTasksApi, type TaskDto } from '@/api/tasks.api';
+import WeightHint from './WeightHint';
 
 interface Props {
   projectId: string;
@@ -19,10 +21,16 @@ export default function TaskModal({ projectId, task, onClose }: Props) {
   const queryClient = useQueryClient();
   const { createTask, updateTask } = useTaskStore();
 
+  const { data: allTasks = [] } = useQuery({
+    queryKey: ['projects', projectId, 'tasks'],
+    queryFn: () => getTasksApi(projectId),
+  });
+
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<CreateTaskInput>({
@@ -44,11 +52,17 @@ export default function TaskModal({ projectId, task, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  const watchedWeight = watch('weight');
+  const otherTasksSum = allTasks
+    .filter((t) => !isEdit || t.id !== task!.id)
+    .reduce((sum, t) => sum + t.weight, 0);
+
   const mutation = useMutation({
     mutationFn: (data: CreateTaskInput) =>
       isEdit ? updateTask(task!.id, data) : createTask(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'tasks'] });
+      toast.success(isEdit ? 'Завдання оновлено' : 'Завдання створено');
       reset();
       onClose();
     },
@@ -58,6 +72,7 @@ export default function TaskModal({ projectId, task, onClose }: Props) {
           ? String(err.response.data.message)
           : 'Сталася помилка. Спробуйте ще раз.';
       setError('root', { message: msg });
+      toast.error(msg);
     },
   });
 
@@ -122,6 +137,10 @@ export default function TaskModal({ projectId, task, onClose }: Props) {
               {errors.weight && (
                 <p className="mt-1 text-xs text-[#EF4444]">{errors.weight.message}</p>
               )}
+              <WeightHint
+                currentWeight={isNaN(watchedWeight) ? 0 : (watchedWeight ?? 0)}
+                otherTasksSum={otherTasksSum}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-[#111827] mb-1">Пріоритет</label>

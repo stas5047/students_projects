@@ -224,14 +224,14 @@
 
 **Goal:** UX completeness, error handling, and full Design System compliance.
 
-- [ ] Global Error Boundary on the frontend
-- [ ] Toast notifications for successful and failed mutations
-- [ ] Loading states for all async operations (skeletons or spinners)
-- [ ] Full Design System compliance: colors (§4.2), Inter typography (§4.3), spacing, border-radius, button styles, hover states (§4.6)
-- [ ] Weight sum validation: tasks in a project must sum to 1.0 — enforced on server, hinted in UI
-- [ ] Full Ukrainian localization — every UI string reviewed
-- [ ] Ownership checks: Teacher can only edit/delete their own projects and tasks (returns 403 otherwise)
-- [ ] Empty state handling: no projects, no tasks, no grades — no broken layouts
+- [x] Global Error Boundary on the frontend
+- [x] Toast notifications for successful and failed mutations
+- [x] Loading states for all async operations (skeletons or spinners)
+- [x] Full Design System compliance: colors (§4.2), Inter typography (§4.3), spacing, border-radius, button styles, hover states (§4.6)
+- [x] Weight sum validation: tasks in a project must sum to 1.0 — enforced on server, hinted in UI
+- [x] Full Ukrainian localization — every UI string reviewed
+- [x] Ownership checks: Teacher can only edit/delete their own projects and tasks (returns 403 otherwise)
+- [x] Empty state handling: no projects, no tasks, no grades — no broken layouts
 
 ### ✅ Acceptance Criteria
 - All UI text is in Ukrainian

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { toast } from 'sonner';
 import type { TaskDto } from '@/api/tasks.api';
 import { useTaskStore } from '@/store/taskStore';
 import StatusBadge from './StatusBadge';
@@ -23,13 +24,29 @@ export default function TaskCard({ task, role, onEdit, onSubmitForReview }: Prop
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteTask(task.id),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      toast.success('Завдання видалено');
+      invalidateTasks();
+    },
+    onError: () => {
+      toast.error('Помилка видалення завдання');
+    },
   });
 
   const statusMutation = useMutation({
     mutationFn: (status: 'IN_PROGRESS' | 'DONE') =>
       updateTaskStatus(task.id, { status }),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      toast.success('Статус завдання оновлено');
+      invalidateTasks();
+    },
+    onError: (err) => {
+      const msg =
+        axios.isAxiosError(err) && err.response?.data?.message
+          ? String(err.response.data.message)
+          : 'Помилка зміни статусу';
+      toast.error(msg);
+    },
   });
 
   const handleDelete = () => {
@@ -37,11 +54,6 @@ export default function TaskCard({ task, role, onEdit, onSubmitForReview }: Prop
       deleteMutation.mutate();
     }
   };
-
-  const statusError =
-    statusMutation.isError && axios.isAxiosError(statusMutation.error)
-      ? String(statusMutation.error.response?.data?.message ?? 'Помилка зміни статусу')
-      : null;
 
   return (
     <div className="border border-[#E5E7EB] rounded-lg p-4 bg-white flex flex-col gap-3">
@@ -123,16 +135,9 @@ export default function TaskCard({ task, role, onEdit, onSubmitForReview }: Prop
               </button>
             </div>
           )}
-          {statusError && (
-            <p className="mt-1 text-xs text-[#EF4444]">{statusError}</p>
-          )}
         </div>
       )}
 
-      {/* Delete error */}
-      {deleteMutation.isError && (
-        <p className="text-xs text-[#EF4444]">Помилка видалення завдання</p>
-      )}
     </div>
   );
 }

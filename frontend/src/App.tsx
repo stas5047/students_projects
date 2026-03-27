@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import { ProtectedRoute } from '@/router/index';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ProjectsPage from '@/pages/projects/ProjectsPage';
@@ -16,6 +17,7 @@ export default function App() {
     <BrowserRouter>
       <Header />
       <main className="pt-16">
+        <ErrorBoundary>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -43,6 +45,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/projects" replace />} />
           <Route path="*" element={<Navigate to="/projects" replace />} />
         </Routes>
+        </ErrorBoundary>
       </main>
     </BrowserRouter>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { getProjectApi, getMembersApi } from '@/api/projects.api';
 import { useAuthStore } from '@/store/authStore';
 import { useProjectStore } from '@/store/projectStore';
@@ -40,17 +41,29 @@ export default function ProjectDetailPage() {
   const updateMutation = useMutation({
     mutationFn: (data: CreateProjectInput) => updateProject(id!, data),
     onSuccess: () => {
+      toast.success('Проєкт оновлено');
       void queryClient.invalidateQueries({ queryKey: ['projects', id] });
       void queryClient.invalidateQueries({ queryKey: ['projects'] });
       setIsEditing(false);
+    },
+    onError: (err) => {
+      const msg =
+        axios.isAxiosError(err) && err.response?.data?.message
+          ? String(err.response.data.message)
+          : 'Помилка оновлення';
+      toast.error(msg);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteProject(id!),
     onSuccess: () => {
+      toast.success('Проєкт видалено');
       void queryClient.invalidateQueries({ queryKey: ['projects'] });
       navigate('/projects');
+    },
+    onError: () => {
+      toast.error('Помилка видалення проєкту');
     },
   });
 
@@ -123,14 +136,6 @@ export default function ProjectDetailPage() {
         {isEditing && (
           <div className="mt-6 pt-6 border-t border-[#E5E7EB]">
             <h2 className="text-lg font-semibold text-[#111827] mb-4">Редагувати проєкт</h2>
-            {updateMutation.isError && (
-              <div className="mb-4 text-sm text-[#EF4444] bg-red-50 border border-red-200 rounded-md px-3 py-2">
-                {axios.isAxiosError(updateMutation.error) &&
-                updateMutation.error.response?.data?.message
-                  ? String(updateMutation.error.response.data.message)
-                  : 'Помилка оновлення'}
-              </div>
-            )}
             <ProjectForm
               defaultValues={{ ...project, description: project.description ?? undefined }}
               onSubmit={async (data) => { await updateMutation.mutateAsync(data); }}

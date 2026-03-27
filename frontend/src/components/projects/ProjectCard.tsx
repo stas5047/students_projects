@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
+import axios from 'axios';
+import { toast } from 'sonner';
 import { useProjectStore } from '@/store/projectStore';
 import type { ProjectListItemDto } from '@/api/projects.api';
 
@@ -25,15 +27,27 @@ export default function ProjectCard({ project, role }: Props) {
   const deleteMutation = useMutation({
     mutationFn: () => deleteProject(project.id),
     onSuccess: () => {
+      toast.success('Проєкт видалено');
       void queryClient.invalidateQueries({ queryKey: ['projects'] });
+    },
+    onError: () => {
+      toast.error('Помилка видалення проєкту');
     },
   });
 
   const joinMutation = useMutation({
     mutationFn: () => joinProject(project.id),
     onSuccess: () => {
+      toast.success('Ви успішно приєдналися до проєкту');
       void queryClient.invalidateQueries({ queryKey: ['projects'] });
       navigate(`/projects/${project.id}`);
+    },
+    onError: (err) => {
+      const msg =
+        axios.isAxiosError(err) && err.response?.data?.message
+          ? String(err.response.data.message)
+          : 'Помилка приєднання';
+      toast.error(msg);
     },
   });
 
@@ -90,12 +104,6 @@ export default function ProjectCard({ project, role }: Props) {
             >
               {joinMutation.isPending ? 'Приєднання...' : 'Приєднатися'}
             </button>
-          )}
-          {joinMutation.isError && (
-            <p className="mt-1 text-xs text-[#EF4444]">
-              {(joinMutation.error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-                'Помилка приєднання'}
-            </p>
           )}
         </div>
       )}
