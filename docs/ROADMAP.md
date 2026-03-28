@@ -239,3 +239,140 @@
 - Empty states render gracefully across all pages
 - Teacher cannot modify another teacher's project (returns 403)
 - No visual regressions in latest Chrome, Firefox, and Edge
+
+---
+
+## Phase 10 — Demo Seed Data
+
+**Goal:** Single seed script that populates the database with realistic, carefully crafted data to demonstrate every single feature of the platform — including DAG visualization, CPM analytics, velocity forecast, grading, and all task/dependency states.
+
+---
+
+### Backend
+
+#### Users
+- [x] Seed **2 Teachers**: `teacher1@demo.com` / `teacher2@demo.com` (password: `Demo1234!`)
+- [x] Seed **4 Students**: `student1@demo.com` / `student2@demo.com` / `student3@demo.com` / `student4@demo.com` (password: `Demo1234!`)
+
+#### Projects
+- [x] Seed **3 Projects**:
+  - `"Розробка веб-застосунку"` — owned by teacher1, students 1 & 2 enrolled, deadline in the future — **primary demo project** (used for full analytics demonstration)
+  - `"Мобільний додаток"` — owned by teacher1, students 3 & 4 enrolled, deadline in the future
+  - `"Система аналізу даних"` — owned by teacher2, student1 enrolled, deadline in the **past** (demonstrates overdue warnings in Forecast section)
+
+#### Tasks — Primary Project (`"Розробка веб-застосунку"`)
+- [x] Seed **minimum 10 tasks** with the following constraints:
+  - `weight` values must sum exactly to `1.0`
+  - All four statuses must be represented: `TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`
+  - `priority` values must include: `LOW`, `MEDIUM`, `HIGH`
+  - `estimatedHours` set deliberately; `actualHours` on `DONE` tasks must differ from `estimatedHours` to produce **velocity ≠ 1.0**
+  - At least **3 tasks** must be `DONE` (required for velocity calculation)
+  - At least **2 tasks** must be `IN_PROGRESS`
+  - At least **2 tasks** must be `BLOCKED` (blocked by unfinished predecessors)
+  - At least **2 tasks** must be `TODO` (available, not blocked)
+
+#### Tasks — Secondary Projects
+- [x] Seed **5–6 tasks** per secondary project with mixed statuses (enough to render a DAG and show progress)
+
+#### Task Dependencies — DAG Design
+- [x] Seed **minimum 10 dependencies** in the primary project forming a **non-trivial DAG** with the following properties:
+  - The graph must have **at least 2 source nodes** (no incoming edges) and **at least 2 sink nodes** (no outgoing edges)
+  - The critical path must pass through **at least 5 tasks** (Float = 0 on those tasks)
+  - **At least 2 tasks** must have Float > 0 (non-critical, demonstrating slack)
+  - **At least 1 task** has **multiple predecessors** (fan-in node)
+  - **At least 1 task** has **multiple successors** (fan-out node)
+  - All `BLOCKED` tasks must have at least one predecessor that is not `DONE`
+  - The graph must be a valid DAG — no cycles
+- [x] Seed **3–4 dependencies** in each secondary project
+
+#### Analytics Verification (enforced by seed design)
+- [x] `actualHours` on completed tasks must be set so that **velocity < 1.0** (i.e., tasks took longer than estimated) in the primary project — this shifts the forecast forward and demonstrates the forecast warning
+- [x] The overdue project (`"Система аналізу даних"`) must have at least 1 incomplete task past its deadline — demonstrates overdue task detection
+- [x] CPM forward/backward pass must produce **distinct ES, EF, LS, LF values** across tasks — avoid degenerate linear chains where all floats are 0
+
+#### Submissions & Grading
+- [x] Seed **3 TaskSubmissions** in the primary project:
+  - 2 submissions with status `PENDING` (appear in teacher's submission queue)
+  - 1 submission already graded
+- [x] Seed **3 Grade** records with varying scores (e.g., 85, 70, 95) and comments — linked to student1 and student2
+
+#### Seed Script Quality
+- [x] Script is **idempotent** — runs `deleteMany` in reverse dependency order before inserting, so re-running never fails
+- [x] All passwords hashed with **bcrypt** (same rounds as production config)
+- [x] Script prints a structured summary on completion:
+```
+  ✅ Seed complete
+     Users:        6
+     Projects:     3
+     Tasks:        21
+     Dependencies: 17
+     Submissions:  3
+     Grades:       3
+```
+
+---
+
+### ✅ Acceptance Criteria
+
+#### Authentication & Roles
+- `npx prisma db seed` completes without errors on a clean database
+- Re-running `npx prisma db seed` also completes without errors (idempotency)
+- All 6 accounts are immediately usable after seeding
+
+#### Project & Task Management
+- Teacher1 sees 2 projects on `/projects`; teacher2 sees 1
+- Each student sees only the project they are enrolled in
+- Task list shows all four status badges (`TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`) in the primary project
+- `BLOCKED` tasks display a tooltip listing the names of all unfinished prerequisites
+
+#### DAG & React Flow Visualization
+- `/projects/:id/analytics` renders a React Flow graph with all 10+ nodes and edges
+- Critical path nodes/edges are visually highlighted (amber/orange)
+- Non-critical tasks with Float > 0 are visually distinct from critical ones
+- Hovering any node shows the tooltip with: name, status, weight, priority, ES, EF, Float
+- Fan-in and fan-out nodes are clearly visible in the graph layout
+
+#### CPM Analytics
+- Critical Path section lists tasks in topological order with correct ES / EF / LS / LF / Float values
+- At least 2 tasks show Float > 0
+- Total critical path duration is displayed
+
+#### Progress & Velocity
+- Progress bar reflects the weighted formula: `P = Σ w(v)[DONE] + 0.5 · Σ w(v)[IN_PROGRESS]`
+- Recharts status distribution chart renders with correct counts per status
+- Velocity coefficient is displayed and is **not 1.0** (because `actualHours ≠ estimatedHours`)
+
+#### Forecast & Overdue
+- Forecast section shows velocity-adjusted completion date that differs from the planned end date
+- The overdue project shows at least 1 task in the overdue warnings list
+- Deviation from planned end date is displayed in days
+
+#### Grading
+- Teacher sees 2 pending submissions in `/projects/:id/submissions`
+- Teacher can open the grading modal and assign a score
+- Student1 and student2 see their grades on `/grades` with score, comment, and date
+
+---
+
+## Phase 11 — Docker: Single-Command Launch
+
+**Goal:** Anyone can run `docker compose up --build` on a fresh machine and get the entire platform running — DB, migrations, seed data, backend API, and frontend UI — with no prior setup.
+
+### Infrastructure
+
+- [x] `.dockerignore` — excludes `node_modules/`, `dist/`, `src/generated/`, `.env`, `.git/` from Docker build context
+- [x] `docker-compose.yml` — `db` (postgres:16-alpine, healthcheck, named volume), `backend` (depends on `db` health), `frontend` (nginx, depends on backend); single `docker compose up --build` command
+- [x] `backend/Dockerfile` — multi-stage: builder (npm ci + prisma generate + nest/webpack build); production (apk build tools for bcrypt, npm ci, prisma generate for seed, copies dist + prisma files + tsconfig files + entrypoint)
+- [x] `backend/docker-entrypoint.sh` — `prisma migrate deploy` → `prisma db seed` (idempotent) → `exec node dist/main`
+- [x] `frontend/Dockerfile` — multi-stage: builder (npm ci + vite build); production nginx:alpine serving `frontend/dist/`
+- [x] `frontend/nginx.conf` — `location /api/` proxied to `http://backend:3000`; `location /` SPA routing via `try_files`
+- [x] `backend/src/main.ts` — CORS origin made configurable via `CORS_ORIGIN` env var (fallback: `http://localhost:5173`)
+
+### ✅ Acceptance Criteria
+
+- `docker compose up --build` completes without errors on a fresh machine with Docker installed
+- `http://localhost:5173` loads the Ukrainian login page
+- Login as `teacher1@demo.com` / `Demo1234!` shows the project list
+- `GET http://localhost:3000/api/v1/health` returns `{ "status": "ok" }`
+- Analytics page at `/projects/:id/analytics` renders the React Flow DAG
+- `docker compose down -v && docker compose up` re-seeds the database without errors (idempotency)

@@ -1,5 +1,5 @@
 # index.md — Student Project Management Platform
-# Last updated: Phase 6 (Grading Module — complete)
+# Last updated: Phase 11 (Docker — complete)
 # SRS version: 1.0
 
 > **Instructions for Claude Code:**
@@ -17,22 +17,28 @@
 students_projects/
 ├── package.json                         ✓ Phase 1 — npm workspaces root (workspaces: ["backend", "frontend", "shared"])
 ├── .gitignore                           ✓ Phase 1 — excludes .env, node_modules/, dist/, .idea/
+├── .dockerignore                        ✓ Phase 11 — excludes node_modules/, dist/, src/generated/, .env, .git/ from Docker build context
+├── docker-compose.yml                   ✓ Phase 11 — orchestrates db (postgres:16-alpine + healthcheck + named volume), backend (builds backend/Dockerfile), frontend (builds frontend/Dockerfile); single `docker compose up --build` launches everything
 │
 ├── backend/                             NestJS REST API
+│   ├── Dockerfile                       ✓ Phase 11 — Multi-stage: builder (npm ci, prisma generate, nest build/webpack); production (apk python3/make/g++ for bcrypt, npm ci, prisma generate for seed, copies dist + prisma/ + tsconfig files + entrypoint)
+│   ├── docker-entrypoint.sh             ✓ Phase 11 — Container startup: prisma migrate deploy → prisma db seed → exec node dist/main
 │   ├── nest-cli.json                    ✓ Phase 1 — NestJS CLI; webpack: true (resolves @backend/ aliases at bundle time)
 │   ├── package.json                     ✓ Phase 1 — backend dependencies
 │   ├── tsconfig.json                    ✓ Phase 1 — TypeScript config; paths: @backend/* → src/*
-│   ├── prisma.config.ts                 ✓ Phase 1 — Prisma 7 config; defineConfig with DATABASE_URL and schema path
+│   ├── prisma.config.ts                 ✓ Phase 10 — Prisma 7 config; defineConfig with DATABASE_URL, schema path, and seed command (ts-node --project tsconfig.seed.json)
 │   ├── .env                             ✓ Phase 1 — DATABASE_URL, JWT_SECRET, PORT (not committed)
 │   ├── .env.example                     ✓ Phase 1 — documented template (committed)
 │   │
 │   ├── jest.config.js                   ✓ Phase 6 — Jest config; ts-jest transformer; pathsToModuleNameMapper for @backend/* aliases; rootDir: src
 │   ├── tsconfig.spec.json               ✓ Phase 6 — TypeScript config for Jest; extends tsconfig.json; types: ["jest","node"]; includes spec files excluded by main tsconfig
+│   ├── tsconfig.seed.json               ✓ Phase 10 — TypeScript config for seed script; extends tsconfig.json; rootDir: "." to include prisma/ outside src/; used by ts-node
 │   ├── prisma/
-│   │   └── schema.prisma                ✓ Phase 6 — Prisma schema; Role enum (STUDENT|TEACHER); TaskStatus enum (TODO|IN_PROGRESS|DONE|BLOCKED); User + Project + ProjectMembership (Ph2-3); Task model (Ph4); TaskDependency model (Ph5); TaskSubmission model (@@unique([taskId,studentId]), isGraded bool, actualHours, comment, submittedAt); Grade model (taskSubmissionId @unique, score Float, comment, gradedAt)
+│   │   ├── schema.prisma                ✓ Phase 6 — Prisma schema; Role enum (STUDENT|TEACHER); TaskStatus enum (TODO|IN_PROGRESS|DONE|BLOCKED); User + Project + ProjectMembership (Ph2-3); Task model (Ph4); TaskDependency model (Ph5); TaskSubmission model (@@unique([taskId,studentId]), isGraded bool, actualHours, comment, submittedAt); Grade model (taskSubmissionId @unique, score Float, comment, gradedAt)
+│   │   └── seed.ts                      ✓ Phase 10 — Demo seed script; idempotent (deletes by seed- prefix then re-inserts); 6 users, 3 projects, 20 tasks, 20 deps, 5 submissions, 3 grades; uses PrismaPg adapter; bcrypt 10 rounds; primary project has non-trivial DAG with CPM critical path T1→T2→T4→T6→T10
 │   │
 │   └── src/
-│       ├── main.ts                      ✓ Phase 1 — NestJS bootstrap; global ValidationPipe; port from ConfigService
+│       ├── main.ts                      ✓ Phase 11 — NestJS bootstrap; global ValidationPipe; port from ConfigService; CORS origin from CORS_ORIGIN env (fallback: http://localhost:5173)
 │       ├── app.module.ts                ✓ Phase 2 — Root module; registers APP_GUARD (JwtAuthGuard → RolesGuard, order matters) and APP_FILTER (HttpExceptionFilter) globally
 │       │
 │       ├── generated/
@@ -102,8 +108,8 @@ students_projects/
 │       │   ├── analytics.service.spec.ts ✓ Phase 7 — Jest unit tests (5 cases): not-found, TEACHER/STUDENT forbidden, success path, no-DONE velocity
 │       │   ├── cpm.helpers.ts           ✓ Phase 7 — pure TS: kahnTopologicalSort, forwardPass, backwardPass, computeCpm; exports CpmNode/CpmEdge/CpmInput/CpmResult
 │       │   ├── cpm.helpers.spec.ts      ✓ Phase 7 — Jest unit tests (4 cases): single node, linear chain, diamond DAG, cycle detection
-│       │   ├── progress.helpers.ts      ✓ Phase 7 — pure TS: computeProgress (uniform weight fallback), computeVelocity (default 1.0), computeForecast, detectOverdueTasks, computeProgressMetrics
-│       │   ├── progress.helpers.spec.ts ✓ Phase 7 — Jest unit tests (8 cases): all-DONE, no-DONE, mixed, zero-weights, velocity ratios, overdue, forecast scaling
+│       │   ├── progress.helpers.ts      ✓ Phase 7 — pure TS: computeProgress (uniform weight fallback), computeVelocity (default 1.0), computeForecast, detectOverdueTasks (overdue when now > plannedEndDate), computeProgressMetrics
+│       │   ├── progress.helpers.spec.ts ✓ Phase 7 — Jest unit tests (11 cases): all-DONE, no-DONE, mixed, zero-weights, velocity ratios, overdue (past/future/DONE-exclusion), forecast scaling
 │       │   └── dto/
 │       │       └── analytics-response.dto.ts ✓ Phase 7 — TaskAnalyticsNodeDto (id/title/status/weight/priority/estimatedHours/actualHours/es/ef/ls/lf/float/isCritical/dependsOn) + AnalyticsResponseDto (@ApiProperty only; no class-validator)
 │       │
@@ -119,6 +125,8 @@ students_projects/
 │               └── grade.dto.ts         ✓ Phase 6 — GradeDto: id, taskSubmissionId, taskId, taskTitle, score, comment, gradedAt, teacherId
 │
 ├── frontend/                            React SPA
+│   ├── Dockerfile                       ✓ Phase 11 — Multi-stage: builder (npm ci, vite build → dist/); production nginx:alpine (serves dist/, nginx.conf proxies /api/ to backend)
+│   ├── nginx.conf                       ✓ Phase 11 — nginx server block: location /api/ proxied to http://backend:3000; location / uses try_files for SPA routing
 │   ├── index.html                       ✓ Phase 1 — HTML entry point; lang="uk"; mounts <div id="root">
 │   ├── package.json                     ✓ Phase 1 — frontend dependencies (see SRS §3.1); @xyflow/react used for React Flow 12.x
 │   ├── tsconfig.json                    ✓ Phase 1 — TypeScript config; paths: @/* → src/*; Bundler moduleResolution
@@ -127,7 +135,7 @@ students_projects/
 │   │
 │   └── src/
 │       ├── main.tsx                     ✓ Phase 1 — Mounts App inside QueryClientProvider; imports Inter 400/500/600/700
-│       ├── App.tsx                      ✓ Phase 6 — BrowserRouter; routes: /login, /register, /projects, /projects/new (Teacher only), /projects/:id, /projects/:id/tasks, /grades (Student), /projects/:id/submissions (Teacher; requiredRole guard); ProtectedRoute with optional requiredRole
+│       ├── App.tsx                      ✓ Phase 6 — BrowserRouter; inner AppRoutes component keys ErrorBoundary by location.pathname (resets on navigation); routes: /login, /register, /projects, /projects/new (Teacher only), /projects/:id, /projects/:id/tasks, /grades (Student), /projects/:id/submissions (Teacher; requiredRole guard); ProtectedRoute with optional requiredRole
 │       │
 │       ├── api/
 │       │   ├── axios.ts                 ✓ Phase 1 — Axios instance (baseURL=/api/v1); request interceptor injects Authorization: Bearer <token>; 401 response interceptor calls logout()
@@ -156,7 +164,7 @@ students_projects/
 │       │
 │       ├── components/
 │       │   ├── common/
-│       │   │   └── ErrorBoundary.tsx    ✓ Phase 9 — React class component; two-tier usage (root in main.tsx wraps App, inner in App.tsx wraps Routes); fallback: “Щось пішло не так” + “Перезавантажити” button (window.location.reload())
+│       │   │   └── ErrorBoundary.tsx    ✓ Phase 9 — React class component; keyed by location.pathname in AppRoutes so error state resets on every navigation; fallback: “Щось пішло не так” + “Перезавантажити” button (window.location.reload())
 │       │   ├── layout/
 │       │   │   └── Header.tsx           ✓ Phase 6 — Fixed top nav bar (bg #111827); brand name left; nav links: “Мої оцінки” for STUDENT (/grades); logout button right
 │       │   ├── projects/
@@ -174,8 +182,8 @@ students_projects/
 │           │   ├── SubmitTaskModal.tsx  ✓ Phase 6 — Student modal: actualHours (min 0.1) + comment; useMutation via gradingStore.submitTask(); invalidates project tasks on success
 │           │   └── GradeModal.tsx       ✓ Phase 6 — Teacher modal: score (0–100) + comment; useMutation via gradingStore.gradeSubmission(); invalidates submissions on success
 │       │   └── analytics/
-│       │       ├── DagGraph.tsx         ✓ Phase 8 — @xyflow/react canvas; nodeTypes={dagNode:DagNode} (stable ref outside component); useMemo for rfNodes+rfEdges; critical edges amber (#F59E0B 2px), others gray; fitView + Background + Controls
-│       │       ├── DagNode.tsx          ✓ Phase 8 — Custom React Flow node (180px wide); border color by status/isCritical; CSS group-hover tooltip with 7 fields (Назва/Статус/Вага/Пріоритет/ES/EF/Float); Handle Left=target, Right=source
+│       │       ├── DagGraph.tsx         ✓ Phase 8 — @xyflow/react canvas; nodeTypes={dagNode:DagNode} (stable ref outside component); all useMemo hooks before early-return guard (rules of hooks compliance); critical edges amber (#F59E0B 2px), others gray; fitView + Background + Controls
+│       │       ├── DagNode.tsx          ✓ Phase 8 — Custom React Flow node (180px wide); border color by status/isCritical; hover raises zIndex to 9999 so tooltip renders above all other nodes; group-hover tooltip with 7 fields (Назва/Статус/Вага/Пріоритет/ES/EF/Float); Handle Left=target, Right=source
 │       │       ├── ProgressSection.tsx  ✓ Phase 8 — Progress bar (green fill, inline width%) + Recharts BarChart layout="vertical" with 4 status bars (Cell per entry for color)
 │       │       ├── CriticalPathTable.tsx ✓ Phase 8 — Table sorted by criticalPath order; columns: №/Назва/ES/EF/LS/LF/Float (toFixed 1); amber task title; footer: total duration
 │       │       └── ForecastSection.tsx  ✓ Phase 8 — 2×2 grid: velocity/plannedDate/forecastedDate/deviation (red=late, green=early); overdue warning box in red when overdueTaskIds.length > 0
@@ -227,7 +235,7 @@ students_projects/
 
 | File | Responsibility |
 |---|---|
-| `backend/src/main.ts` | Application bootstrap. Creates NestJS app, registers global `ValidationPipe` (whitelist: true, forbidNonWhitelisted: true), sets global prefix `/api/v1`, reads port from ConfigService, listens. |
+| `backend/src/main.ts` | Application bootstrap. Creates NestJS app, registers global `ValidationPipe` (whitelist: true, forbidNonWhitelisted: true), sets global prefix `/api/v1`, reads CORS origin from `CORS_ORIGIN` env (fallback `http://localhost:5173`), reads port from ConfigService, listens. |
 | `backend/src/app.module.ts` | Root module. Imports `ConfigModule` (global, `.env`), `PrismaModule` (global), and all domain modules: `AuthModule`, `UsersModule`, `ProjectsModule`, `TasksModule`, `DependenciesModule`, `AnalyticsModule`, `GradingModule`. Registers `JwtAuthGuard` + `RolesGuard` as `APP_GUARD` (order matters) and `HttpExceptionFilter` as `APP_FILTER`. |
 | `backend/prisma/schema.prisma` | Prisma schema. All DB models: `User` (Ph2), `Project` + `ProjectMembership` (Ph3), `Task` (Ph4), `TaskDependency` (Ph5), `TaskSubmission` + `Grade` (Ph6). All PKs are UUID (`@default(uuid())`). Unique composite indexes per SRS §8.2. All FK relations use `onDelete: Cascade` where appropriate. |
 | `backend/src/prisma/prisma.service.ts` | Extends `PrismaClient`. Implements `OnModuleInit` (`$connect`) and `OnModuleDestroy` (`$disconnect`). Exported via global `PrismaModule` — injected by all services. |
@@ -284,10 +292,10 @@ students_projects/
 | `analytics.controller.ts` | ✓ Phase 7 — `GET /projects/:id/analytics` — accessible by both roles (no `@Roles()`). Delegates entirely to `AnalyticsService`. |
 | `analytics.service.ts` | ✓ Phase 7 — `getAnalytics(projectId, callerId, callerRole)`: 404 if project missing; 403 if TEACHER≠owner or STUDENT has no membership; 422 if cycle in graph. Calls `computeCpm` + `computeProgressMetrics`, maps to `AnalyticsResponseDto`. |
 | `cpm.helpers.ts` | ✓ Phase 7 — pure TypeScript CPM engine (no external graph library). `kahnTopologicalSort()`: Kahn's algorithm; detects cycles. `forwardPass()`: ES/EF per vertex. `backwardPass()`: LS/LF per vertex. `computeCpm()`: orchestrates sort+passes, computes Float=LS−ES, extracts critical path (Float=0), returns `CpmResult`. |
-| `progress.helpers.ts` | ✓ Phase 7 — pure TypeScript metrics. `computeProgress()`: `Σw[DONE] + 0.5·Σw[IN_PROGRESS]`; uniform weight fallback. `computeVelocity()`: `Σactual/Σestimated` for DONE; default 1.0. `computeForecast()`: `now + maxEF[non-DONE]/velocity`. `detectOverdueTasks()`: tasks where startDate+EF < now and not DONE. `computeProgressMetrics()`: orchestrates all four. |
+| `progress.helpers.ts` | ✓ Phase 7 — pure TypeScript metrics. `computeProgress()`: `Σw[DONE] + 0.5·Σw[IN_PROGRESS]`; uniform weight fallback. `computeVelocity()`: `Σactual/Σestimated` for DONE; default 1.0. `computeForecast()`: `now + maxEF[non-DONE]/velocity`. `detectOverdueTasks()`: all non-DONE tasks when `now > plannedEndDate`, empty otherwise. `computeProgressMetrics()`: orchestrates all four. |
 | `dto/analytics-response.dto.ts` | ✓ Phase 7 — `TaskAnalyticsNodeDto` (id, title, status, weight, priority, estimatedHours, actualHours, es, ef, ls, lf, float, isCritical, dependsOn) + `AnalyticsResponseDto` (nodes, criticalPath, criticalPathDurationHours, progress, velocity, forecastedEndDate, plannedEndDate, deviationHours, overdueTaskIds). `@ApiProperty` only — no class-validator (response DTO). |
 | `cpm.helpers.spec.ts` | ✓ Phase 7 — 4 unit tests: single node, linear chain A→B→C, diamond DAG, cycle detection. |
-| `progress.helpers.spec.ts` | ✓ Phase 7 — 8 unit tests: all-DONE, no-DONE, mixed statuses, zero-weights, velocity ratios, overdue detection, forecast scaling. |
+| `progress.helpers.spec.ts` | ✓ Phase 7 — 11 unit tests: all-DONE, no-DONE, mixed statuses, zero-weights, velocity ratios, overdue detection (past/future/DONE-exclusion), forecast scaling. |
 | `analytics.service.spec.ts` | ✓ Phase 7 — 5 unit tests with mocked PrismaService: not-found, TEACHER forbidden, STUDENT forbidden, success path, no-DONE velocity=1.0. |
 
 #### `grading/` Module
@@ -309,7 +317,7 @@ students_projects/
 | File | Responsibility |
 |---|---|
 | `frontend/src/main.tsx` | Mounts `<App />` into `#root`. Wraps in `<QueryClientProvider client={queryClient}>`. Imports `@fontsource/inter` explicitly — do not rely on system font fallback (SRS §4.3). |
-| `frontend/src/App.tsx` | `<BrowserRouter>` with all route definitions. Public: `/login`, `/register`. Protected (via `<ProtectedRoute>`): `/projects`, `/projects/:id`, `/projects/:id/tasks`, `/projects/:id/analytics`, `/projects/:id/submissions` (teacher only), `/grades` (student only). |
+| `frontend/src/App.tsx` | `<BrowserRouter>` with all route definitions. Inner `AppRoutes` component keys `<ErrorBoundary>` by `location.pathname` so error state resets on every route change. Public: `/login`, `/register`. Protected (via `<ProtectedRoute>`): `/projects`, `/projects/:id`, `/projects/:id/tasks`, `/projects/:id/analytics`, `/projects/:id/submissions` (teacher only), `/grades` (student only). |
 | `frontend/vite.config.ts` | Vite config: React plugin, TypeScript path aliases, dev proxy `/api` → `http://localhost:3000`. |
 | `frontend/src/api/axios.ts` | Single Axios instance with `baseURL=/api/v1`. Request interceptor: reads token from `authStore`, injects `Authorization: Bearer <token>`. Response interceptor: on 401 → `authStore.logout()` + redirect to `/login`. |
 | `frontend/src/store/authStore.ts` | Zustand store with `persist` middleware (localStorage key: `auth`). State: `token: string | null`, `user: { id, firstName, lastName, role } | null`. Actions: `setAuth(token, user)`, `logout()`. |
@@ -369,7 +377,7 @@ students_projects/
 | File | Responsibility |
 |---|---|
 | `shared/src/schemas/auth.schema.ts` | `registerSchema` and `loginSchema` Zod objects. Frontend: used as React Hook Form resolvers. Backend: DTOs mirror these constraints with `class-validator`. Single source of truth for auth field validation. |
-| `shared/src/schemas/project.schema.ts` | `createProjectSchema` (title required, dates as ISO strings), `updateProjectSchema` (`.partial()`). |
+| `shared/src/schemas/project.schema.ts` | `createProjectSchema` (title required, dates as ISO strings; refines: plannedEndDate > startDate AND plannedEndDate >= today), `updateProjectSchema` (`.partial()`). |
 | `shared/src/schemas/task.schema.ts` | `createTaskSchema` (weight 0–1, priority 1–5, estimatedHours > 0), `updateTaskSchema` (`.partial()`), `updateTaskStatusSchema` (status enum), `createDependencySchema` (fromTaskId, toTaskId as UUIDs — Phase 5). |
 | `shared/src/schemas/grade.schema.ts` | `submitTaskSchema` (actualHours > 0, optional comment string, optional resultLink URL), `gradeSchema` (score 0–100, optional comment). |
 

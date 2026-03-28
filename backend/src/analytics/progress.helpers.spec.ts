@@ -96,28 +96,39 @@ describe('computeVelocity', () => {
 // ---------------------------------------------------------------------------
 
 describe('detectOverdueTasks', () => {
-  it('non-DONE task with EF=10h, startDate=now-20h → overdue', () => {
+  it('plannedEndDate in the past → all non-DONE tasks returned', () => {
     const now = new Date();
-    const startDate = new Date(now.getTime() - 20 * 3600 * 1000);
-    const cpm = makeCpmResult({ task1: 10 });
+    const plannedEndDate = new Date(now.getTime() - 24 * 3600 * 1000); // yesterday
     const tasks: ProgressTask[] = [
-      { id: 'task1', status: 'IN_PROGRESS', weight: 1, estimatedHours: 10, actualHours: null },
+      { id: 'task1', status: 'IN_PROGRESS', weight: 0.5, estimatedHours: 4, actualHours: null },
+      { id: 'task2', status: 'BLOCKED', weight: 0.5, estimatedHours: 4, actualHours: null },
     ];
 
-    const result = detectOverdueTasks(tasks, cpm, startDate, now);
+    const result = detectOverdueTasks(tasks, plannedEndDate, now);
     expect(result).toContain('task1');
+    expect(result).toContain('task2');
   });
 
-  it('DONE task with EF=10h, startDate=now-20h → NOT overdue', () => {
+  it('plannedEndDate in the future → empty array (no overdue tasks)', () => {
     const now = new Date();
-    const startDate = new Date(now.getTime() - 20 * 3600 * 1000);
-    const cpm = makeCpmResult({ task1: 10 });
+    const plannedEndDate = new Date(now.getTime() + 30 * 24 * 3600 * 1000); // 30 days ahead
     const tasks: ProgressTask[] = [
-      { id: 'task1', status: 'DONE', weight: 1, estimatedHours: 10, actualHours: 10 },
+      { id: 'task1', status: 'IN_PROGRESS', weight: 1, estimatedHours: 4, actualHours: null },
     ];
 
-    const result = detectOverdueTasks(tasks, cpm, startDate, now);
-    expect(result).not.toContain('task1');
+    const result = detectOverdueTasks(tasks, plannedEndDate, now);
+    expect(result).toHaveLength(0);
+  });
+
+  it('DONE tasks never returned even when plannedEndDate is in the past', () => {
+    const now = new Date();
+    const plannedEndDate = new Date(now.getTime() - 24 * 3600 * 1000); // yesterday
+    const tasks: ProgressTask[] = [
+      { id: 'task1', status: 'DONE', weight: 1, estimatedHours: 4, actualHours: 4 },
+    ];
+
+    const result = detectOverdueTasks(tasks, plannedEndDate, now);
+    expect(result).toHaveLength(0);
   });
 });
 

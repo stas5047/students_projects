@@ -21,17 +21,10 @@ interface DagGraphProps {
 const nodeTypes = { dagNode: DagNode };
 
 export default function DagGraph({ nodes, criticalPath }: DagGraphProps) {
-  if (nodes.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-32">
-        <p className="text-sm text-[#4B5563]">Немає завдань</p>
-      </div>
-    );
-  }
-
   const criticalSet = useMemo(() => new Set(criticalPath), [criticalPath]);
 
   const positions = useMemo(() => {
+    if (nodes.length === 0) return new Map<string, { x: number; y: number }>();
     const layout = computeDagLayout(nodes);
     const map = new Map<string, { x: number; y: number }>();
     for (const item of layout) {
@@ -74,6 +67,14 @@ export default function DagGraph({ nodes, criticalPath }: DagGraphProps) {
     }
     return edges;
   }, [nodes, criticalSet]);
+
+  if (nodes.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-32">
+        <p className="text-sm text-[#4B5563]">Немає завдань</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{ height: 500 }}>

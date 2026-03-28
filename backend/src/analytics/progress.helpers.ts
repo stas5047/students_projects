@@ -100,25 +100,11 @@ export function computeForecast(
 
 export function detectOverdueTasks(
   tasks: ProgressTask[],
-  cpmResult: CpmResult,
-  startDate: Date,
+  plannedEndDate: Date,
   now: Date,
 ): string[] {
-  const overdue: string[] = [];
-
-  for (const task of tasks) {
-    if (task.status === 'DONE') continue;
-
-    const entry = cpmResult.taskResults.get(task.id);
-    if (!entry) continue;
-
-    const absoluteDeadline = new Date(startDate.getTime() + entry.ef * 3600 * 1000);
-    if (absoluteDeadline < now) {
-      overdue.push(task.id);
-    }
-  }
-
-  return overdue;
+  if (now <= plannedEndDate) return [];
+  return tasks.filter((t) => t.status !== 'DONE').map((t) => t.id);
 }
 
 // ---------------------------------------------------------------------------
@@ -128,14 +114,13 @@ export function detectOverdueTasks(
 export function computeProgressMetrics(
   tasks: ProgressTask[],
   cpmResult: CpmResult,
-  startDate: Date,
   plannedEndDate: Date,
   now: Date,
 ): ProgressMetricsResult {
   const progress = computeProgress(tasks);
   const velocity = computeVelocity(tasks);
   const forecastedEndDate = computeForecast(tasks, cpmResult, velocity, now);
-  const overdueTaskIds = detectOverdueTasks(tasks, cpmResult, startDate, now);
+  const overdueTaskIds = detectOverdueTasks(tasks, plannedEndDate, now);
   const deviationHours =
     (forecastedEndDate.getTime() - plannedEndDate.getTime()) / 3_600_000;
 

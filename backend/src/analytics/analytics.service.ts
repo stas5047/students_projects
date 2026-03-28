@@ -89,7 +89,6 @@ export class AnalyticsService {
     const metrics = computeProgressMetrics(
       progressTasks,
       cpmResult,
-      project.startDate,
       project.plannedEndDate,
       new Date(),
     );

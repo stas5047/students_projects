@@ -1,0 +1,28 @@
+# Dependencies — installed fresh inside the image
+node_modules/
+**/node_modules/
+
+# Build outputs — rebuilt inside the image
+backend/dist/
+backend/dist-seed/
+frontend/dist/
+
+# Prisma generated client — regenerated inside the image
+backend/src/generated/
+
+# Local environment files — injected via docker-compose environment
+backend/.env
+.env
+
+# Git history and IDE files
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# TypeScript incremental build cache
+backend/tsconfig.tsbuildinfo
+
+# OS noise
+.DS_Store
+Thumbs.db

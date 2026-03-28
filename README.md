@@ -1,161 +1,93 @@
 # Student Project Management Platform
 
-A monorepo with a NestJS backend, React frontend, and shared Zod schemas.
-
----
-
 ## Prerequisites
 
-Install the following before proceeding:
-
-1. **Node.js 20+** — https://nodejs.org/en/download (choose LTS)
-   - Verify: `node -v` should print `v20.x.x` or higher
-2. **PostgreSQL 15+** — https://www.postgresql.org/download/windows
-   - During installation, set a password for the `postgres` superuser — **remember it**
-   - Default port: **5432** (keep it)
-   - Verify: `psql --version`
+- **Node.js 20+**
+- **PostgreSQL 15+** running on port 5432
 
 ---
 
-## Step 1 — Create the database
+## Quick Start
 
-Open **pgAdmin** (installed with PostgreSQL) or the **psql** terminal:
+### 1. Create the database
 
 ```sql
--- In psql (run as postgres user):
 psql -U postgres
 CREATE DATABASE students_projects;
 \q
 ```
 
-Or right-click **Databases** → **Create** → **Database…** in pgAdmin and name it `students_projects`.
-
----
-
-## Step 2 — Clone / unzip the project
-
-Place the project folder anywhere, for example:
-
-```
-C:\projects\students_projects\
-```
-
-Open a terminal (**PowerShell**, **Git Bash**, or **CMD**) in that folder.
-
----
-
-## Step 3 — Install dependencies
-
-From the **project root**:
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-This installs dependencies for the backend, frontend, and shared packages at once.
-
----
-
-## Step 4 — Configure environment variables
-
-Copy the example env file:
+### 3. Configure environment
 
 ```bash
 cp backend/.env.example backend/.env
 ```
 
-Open `backend/.env` and fill in your values:
+Edit `backend/.env`:
 
 ```env
-# Replace <user> and <password> with your PostgreSQL credentials
-# Default user is "postgres", password is what you set during installation
-DATABASE_URL="postgresql://postgres:<your_password>@localhost:5432/students_projects?schema=public"
-
-# Generate a random secret (run this command and paste the output):
-# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-JWT_SECRET="<paste_generated_secret_here>"
-
+DATABASE_URL="postgresql://postgres:<password>@localhost:5432/students_projects?schema=public"
+JWT_SECRET="<run: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">"
 PORT=3000
 ```
 
----
-
-## Step 5 — Run database migrations
+### 4. Run migrations
 
 ```bash
-cd backend
-npx prisma migrate deploy
-cd ..
+cd backend && npx prisma migrate deploy && cd ..
 ```
 
-This creates all tables in the `students_projects` database.
+### 5. Seed demo data
 
-> If this is your first time and `migrate deploy` fails, try:
-> ```bash
-> cd backend
-> npx prisma migrate dev --name init
-> cd ..
-> ```
+```bash
+cd backend && npx prisma db seed && cd ..
+```
 
----
+Demo accounts (password: `Demo1234!`):
 
-## Step 6 — Start the backend
+| Email | Role |
+|-------|------|
+| teacher1@demo.com | Викладач |
+| teacher2@demo.com | Викладач |
+| student1@demo.com | Студент |
+| student2@demo.com | Студент |
+| student3@demo.com | Студент |
+| student4@demo.com | Студент |
 
-From the **project root**:
+### 6. Start the backend
 
 ```bash
 npm run start:dev
 ```
 
-Wait until you see:
+Wait for: `[NestApplication] Nest application successfully started`
 
-```
-[NestApplication] Nest application successfully started
-```
+- API: `http://localhost:3000/api/v1`
+- Swagger: `http://localhost:3000/api/docs`
 
-- API base: `http://localhost:3000/api/v1`
-- Swagger UI: `http://localhost:3000/api/docs`
-- Health check: `http://localhost:3000/api/v1/health`
+### 7. Start the frontend
 
----
-
-## Step 7 — Start the frontend
-
-Open a **second terminal** in the project root:
+Open a second terminal:
 
 ```bash
 npm run dev
 ```
 
-Frontend runs at: **http://localhost:5173**
-
----
-
-## Using the application
-
-1. Open **http://localhost:5173** in your browser
-2. Click **Реєстрація** and create an account — choose role **Викладач** (Teacher) or **Студент** (Student)
-3. Log in — you will be redirected to the dashboard
-4. **As a Teacher**: create a project, add tasks, set task weights (must sum to 1.0), assign students, and publish grades
-5. **As a Student**: view assigned projects, track your progress
-
----
-
-## Running tests
-
-```bash
-cd backend && npm test
-```
+Open **http://localhost:5173**
 
 ---
 
 ## Troubleshooting
 
 | Problem | Solution |
-| --- | --- |
-| `npm install` fails | Make sure Node.js 20+ is installed: `node -v` |
-| `prisma migrate` fails | Check `DATABASE_URL` in `backend/.env` — password, port, and DB name must be correct |
-| Backend won't start | Confirm PostgreSQL is running (check Services or pgAdmin) |
-| `Port 3000 already in use` | Kill the process using port 3000 or change `PORT` in `backend/.env` |
-| Frontend shows blank page | Make sure the backend is running first |
-| `ENOENT .env` | Run `cp backend/.env.example backend/.env` and fill in values |
+|---------|----------|
+| `migrate deploy` fails | Check `DATABASE_URL` in `backend/.env` |
+| `db seed` fails with ECONNREFUSED | PostgreSQL is not running — start it first |
+| Port 3000 in use | Change `PORT` in `backend/.env` |
+| Frontend blank page | Start the backend first |

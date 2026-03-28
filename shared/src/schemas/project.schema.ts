@@ -7,13 +7,21 @@ const projectBaseSchema = z.object({
   plannedEndDate: z.string().datetime({ message: 'Невірний формат дати завершення' }),
 });
 
-export const createProjectSchema = projectBaseSchema.refine(
-  (data) => new Date(data.plannedEndDate) > new Date(data.startDate),
-  {
-    message: 'Дата завершення повинна бути пізніше дати початку',
-    path: ['plannedEndDate'],
-  },
-);
+export const createProjectSchema = projectBaseSchema
+  .refine(
+    (data) => new Date(data.plannedEndDate) > new Date(data.startDate),
+    {
+      message: 'Дата завершення повинна бути пізніше дати початку',
+      path: ['plannedEndDate'],
+    },
+  )
+  .refine(
+    (data) => new Date(data.plannedEndDate) >= new Date(new Date().toDateString()),
+    {
+      message: 'Дата завершення повинна бути у майбутньому',
+      path: ['plannedEndDate'],
+    },
+  );
 
 export const updateProjectSchema = projectBaseSchema.partial();
 

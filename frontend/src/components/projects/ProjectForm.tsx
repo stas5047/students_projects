@@ -34,11 +34,9 @@ export default function ProjectForm({
     defaultValues: {
       title: defaultValues?.title ?? '',
       description: defaultValues?.description ?? '',
-      startDate: defaultValues?.startDate
-        ? toIsoString(toDateInputValue(defaultValues.startDate))
-        : '',
+      startDate: defaultValues?.startDate ? toDateInputValue(defaultValues.startDate) : '',
       plannedEndDate: defaultValues?.plannedEndDate
-        ? toIsoString(toDateInputValue(defaultValues.plannedEndDate))
+        ? toDateInputValue(defaultValues.plannedEndDate)
         : '',
     },
   });
@@ -81,9 +79,6 @@ export default function ProjectForm({
             {...register('startDate', {
               setValueAs: (v: string) => (v ? toIsoString(v) : ''),
             })}
-            defaultValue={
-              defaultValues?.startDate ? toDateInputValue(defaultValues.startDate) : ''
-            }
             className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
           />
           {errors.startDate && (
@@ -100,9 +95,6 @@ export default function ProjectForm({
             {...register('plannedEndDate', {
               setValueAs: (v: string) => (v ? toIsoString(v) : ''),
             })}
-            defaultValue={
-              defaultValues?.plannedEndDate ? toDateInputValue(defaultValues.plannedEndDate) : ''
-            }
             className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#111827]"
           />
           {errors.plannedEndDate && (

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import type { AnalyticsNodeDto, TaskStatus } from '@/types/analytics';
 
@@ -36,10 +37,16 @@ const STATUS_TEXT: Record<TaskStatus, string> = {
 
 export default function DagNode({ data }: NodeProps) {
   const { node, isCritical } = data as DagNodeData;
+  const [hovered, setHovered] = useState(false);
   const borderColor = isCritical ? '#F59E0B' : STATUS_BORDER[node.status];
 
   return (
-    <div className="relative group" style={{ width: 180 }}>
+    <div
+      className="relative group"
+      style={{ width: 180, zIndex: hovered ? 9999 : undefined }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <Handle type="target" position={Position.Left} />
 
       <div

@@ -7,7 +7,8 @@ import { AppModule } from '@backend/app.module';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors({ origin: 'http://localhost:5173' });
+  const corsOrigin = process.env['CORS_ORIGIN'] ?? 'http://localhost:5173';
+  app.enableCors({ origin: corsOrigin });
   app.setGlobalPrefix('api/v1');
 
   app.useGlobalPipes(
