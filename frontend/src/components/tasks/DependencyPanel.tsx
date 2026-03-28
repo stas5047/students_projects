@@ -41,10 +41,12 @@ export default function DependencyPanel({ projectId, tasks }: Props) {
       toast.success('Залежність додано');
       invalidate();
     } catch (err) {
-      const message =
-        axios.isAxiosError(err)
-          ? String(err.response?.data?.message ?? 'Помилка додавання залежності')
-          : 'Помилка додавання залежності';
+      const raw = axios.isAxiosError(err) ? err.response?.data?.message : undefined;
+      const message = Array.isArray(raw)
+        ? raw.join(', ')
+        : typeof raw === 'string'
+        ? raw
+        : 'Помилка додавання залежності';
       toast.error(message);
     } finally {
       setIsSubmitting(false);

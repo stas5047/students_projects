@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -31,6 +31,12 @@ export default function ProjectDetailPage() {
     queryFn: () => getProjectApi(id!),
     enabled: !!id,
   });
+
+  useEffect(() => {
+    if (project && user?.role === 'TEACHER' && project.createdById !== user.id) {
+      navigate('/projects', { replace: true });
+    }
+  }, [project, user, navigate]);
 
   const { data: members } = useQuery({
     queryKey: ['projects', id, 'members'],

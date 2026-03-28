@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { Pencil, Trash2 } from 'lucide-react';
 import axios from 'axios';
@@ -92,9 +92,12 @@ export default function ProjectCard({ project, role }: Props) {
       {role === 'STUDENT' && (
         <div className="mt-auto pt-2">
           {project.isMember ? (
-            <span className="inline-block text-xs font-medium text-[#22C55E] bg-green-50 border border-green-200 rounded px-3 py-1">
-              Ви учасник
-            </span>
+            <Link
+              to={`/projects/${project.id}`}
+              className="inline-block text-xs font-medium text-[#22C55E] bg-green-50 border border-green-200 rounded px-3 py-1 hover:bg-green-100 transition-colors"
+            >
+              Перейти до проєкту →
+            </Link>
           ) : (
             <button
               type="button"

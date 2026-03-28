@@ -54,22 +54,29 @@ export default function ProjectsPage() {
         )}
       </div>
 
-      {projects && projects.length === 0 ? (
-        <div className="text-center py-16 text-[#4B5563]">
-          <p className="text-base font-medium mb-1">
-            {user?.role === 'TEACHER' ? 'У вас ще немає проєктів' : 'Доступних проєктів ще немає'}
-          </p>
-          {user?.role === 'TEACHER' && (
-            <p className="text-sm">Натисніть «Створити проєкт», щоб розпочати</p>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects?.map((project) => (
-            <ProjectCard key={project.id} project={project} role={user?.role ?? 'STUDENT'} />
-          ))}
-        </div>
-      )}
+      {(() => {
+        const displayedProjects =
+          user?.role === 'STUDENT' && projects?.some((p) => p.isMember)
+            ? projects.filter((p) => p.isMember)
+            : projects;
+
+        return displayedProjects && displayedProjects.length === 0 ? (
+          <div className="text-center py-16 text-[#4B5563]">
+            <p className="text-base font-medium mb-1">
+              {user?.role === 'TEACHER' ? 'У вас ще немає проєктів' : 'Доступних проєктів ще немає'}
+            </p>
+            {user?.role === 'TEACHER' && (
+              <p className="text-sm">Натисніть «Створити проєкт», щоб розпочати</p>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {displayedProjects?.map((project) => (
+              <ProjectCard key={project.id} project={project} role={user?.role ?? 'STUDENT'} />
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 }
